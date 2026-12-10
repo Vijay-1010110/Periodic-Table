@@ -1,121 +1,148 @@
-# 🛠️ PeriodicaX — Developer & Infrastructure Guide
+# 🛠️ PeriodicaX / Periodica 3D — Project Accounts, Infrastructure & Developer Guide
 
-This document tracks all developer accounts, hosting environments, analytics property IDs, build commands, and service integrations for **PeriodicaX**.
-
----
-
-## 🔑 1. Accounts & Services Overview
-
-| Service / Platform | Account / Identifier | Details & Dashboard Links |
-| :--- | :--- | :--- |
-| **Primary Admin Email** | `vijayvishwakarma2532002@gmail.com` | Central account for Google Analytics, GSC, Firebase |
-| **GitHub User** | `Vijay-1010110` | [github.com/Vijay-1010110](https://github.com/Vijay-1010110) |
-| **GitHub Repository** | `Periodic-Table` | [github.com/Vijay-1010110/Periodic-Table](https://github.com/Vijay-1010110/Periodic-Table) |
-| **Hosting (GitHub Pages)** | Active (`main` branch) | [vijay-1010110.github.io/Periodic-Table](https://vijay-1010110.github.io/Periodic-Table/) |
-| **Hosting (Firebase)** | Project ID: `periodica-x-app` | [periodica-x-app.web.app](https://periodica-x-app.web.app) |
-| **Google Analytics 4** | Tag ID: `G-4EN5NFDF90` | Account: `vijayvishwakarma2532002@gmail.com`<br>[analytics.google.com](https://analytics.google.com/) |
-| **Google Search Console** | Site: `https://vijay-1010110.github.io/Periodic-Table/` | Tag: `ZbZNjpiUNBseMfcBvLLECTlBmqwCRTB-NCTmpHa0e70`<br>[search.google.com/search-console](https://search.google.com/search-console) |
-| **Google AdSense** | Publisher ID: `[PENDING YOUR SETUP]` | Email: `[YOUR EMAIL HERE]` |
-| **Bing Webmaster Tools** | Verification ID: `[PENDING YOUR SETUP]` | Email: `[YOUR EMAIL HERE]` |
-| **Microsoft Clarity** | Project ID: `[PENDING YOUR SETUP]` | Email: `[YOUR EMAIL HERE]` |
-| **Yandex Webmaster** | Verification ID: `[PENDING YOUR SETUP]` | Email: `[YOUR EMAIL HERE]` |
+> **Scope:** Strictly **PeriodicaX / Periodica 3D (`Periodica-Web` & `com.periodica.app`)** accounts, service identifiers, hosting targets, billing SKUs, automation emails, and build/deployment workflows.
+> **Security Note:** Never store raw passwords, Gmail App Passwords, OAuth tokens, or API secret values in this document or commit them to Git. Credentials belong strictly in local `.env` (gitignored), local CLI auth stores, or GitHub Actions Secrets.
 
 ---
 
-## 🏗️ 2. Codebase Architecture & Build Pipeline
+## 🔑 1. Project Accounts, Emails & Service Identifiers
 
-The project uses a modular `src/` directory structure with a Python build bundler (`build.py`).
+| Service / Platform | Account / Email | Identifier / Resource | Notes & Dashboard |
+| :--- | :--- | :--- | :--- |
+| **Primary Admin / Owner Email** | `vijayvishwakarma2532002@gmail.com` | Owner of Firebase, GA4, GSC, Git commits | Bind locally via `firebase login:use vijayvishwakarma2532002@gmail.com` |
+| **Public Support & Contact Email** | `periodicax.support@gmail.com` | In-app support, privacy policy, citations, feedback | Referenced in `src/js/00_config.js`, `src/index.html`, `src/js/02_main.js`, `privacy.html` |
+| **Blogger Bot Sender Gmail** | `thirdparty597@gmail.com` | SMTP SSL (`smtp.gmail.com:465`) | Uses App Password in `GMAIL_APP_PASSWORD` secret / local gitignored `blogger_bot/.env` |
+| **Blogger Target Mail-to-Blog** | `thirdparty597.PostBlog@blogger.com` | Secret Word key: `BLOGGER_SECRET_WORD` | Automated daily SEO posts via `.github/workflows/daily_blog_post.yml` |
+| **GitHub Actions Bot Identity** | `bot@periodica.app` | Git user: `Periodica-Blogger-Bot` | Auto-commits `blogger_bot/data/blog_history.json` (`[skip ci]`) |
+| **GitHub Account & Repository** | `Vijay-1010110` | `Vijay-1010110/Periodic-Table` | [github.com/Vijay-1010110/Periodic-Table](https://github.com/Vijay-1010110/Periodic-Table) |
+| **Firebase Hosting (Primary Web)** | `vijayvishwakarma2532002@gmail.com` | Project: `PeriodicaX` (`periodica-x-app`, `#1022290305270`) | Live URL: [https://periodica-x-app.web.app](https://periodica-x-app.web.app) |
+| **GitHub Pages (Secondary / Legal)** | `Vijay-1010110` | Branch: `main` / `gh-pages` (legal & privacy) | Live URL: [https://vijay-1010110.github.io/Periodic-Table/](https://vijay-1010110.github.io/Periodic-Table/) |
+| **Google Play Store (Android App)** | Developer: `Vijay-1010110` | Package ID: `com.periodica.app` (`Periodica 3D: Periodic Table`) | [Google Play Listing](https://play.google.com/store/apps/details?id=com.periodica.app) |
+| **Privacy Policy & Terms** | `periodicax.support@gmail.com` | `https://periodica-3d.web.app/privacy-policy` + `privacy.html` / `terms.html` | COPPA-safe offline-first policy; `gh-pages` branch hosts legal pages |
+| **Google Analytics 4 (GA4)** | `vijayvishwakarma2532002@gmail.com` | Measurement ID: `G-4EN5NFDF90` | [analytics.google.com](https://analytics.google.com/) |
+| **Google Search Console (GSC)** | `vijayvishwakarma2532002@gmail.com` | Tag: `ZbZNjpiUNBseMfcBvLLECTlBmqwCRTB-NCTmpHa0e70` | Sitemap: `https://periodica-x-app.web.app/sitemap.xml` |
+| **Google AdMob / AdSense** | *(Disabled / Placeholder)* | `features.enableAds: false`, `admob.isTesting: true`, `ads.txt` placeholder | App & Web currently run 100% ad-free (`src/js/00_config.js`) |
+| **Google Play Billing / Entitlements** | `com.periodica.app` | Entitlement: `periodica_pro` (`periodica_is_pro`) | SKUs: `periodica_pro_lifetime`, `periodica_pro_monthly`, `periodica_pro_annual`, `periodica_remove_ads` |
+| **Bing / Yandex / Microsoft Clarity** | *(Pending Setup)* | Placeholders in root `index.html` (`YOUR_*_ID_HERE`) | Configure when webmaster properties are verified |
+
+---
+
+## 📱 2. Platform Behavior & Play Store Web Gating Rules
+
+Platform detection is handled in `src/js/13_platform.js`, billing in `src/js/20_pro_billing.js`, and Android Web gating in `src/js/26_android_app_gate.js`:
+
+1. **Desktop Browsers & iOS Safari/Web (`!isAndroidWeb && !isNative`)**:
+   - 100% free with all 8 modules unlocked (`isProUser()` returns `true`), no Paywall, no Google Play redirect, and no Google Play rating modal.
+2. **Android Mobile Web Browsers (`isAndroidWeb === true`, strictly `!isIOS && !isNative`)**:
+   - **Initial Open**: Automatically redirects once per tab session (`sessionStorage` key `periodica_android_play_redirected` + `window.name` fallback) to `https://play.google.com/store/apps/details?id=com.periodica.app` using `history.pushState` + `window.location.href` so browser history preserves the site.
+   - **Returning Back from Play Store**: Does not loop-redirect; displays the persistent Google Play top banner and locks the browser strictly to the **Property Interface** tab (`main`) and **Category** view (`category`).
+   - **Blocked Tabs / Views**: Attempting to open other tabs (`electrons`, `isotopes`, `compounds`, `reactions`, `crystals`, `compare`, `quiz`, `simulations`), switch heatmaps/views (`setTableProperty`, `.prop-item`, `#table-type-modal`, hash routes), or toggle 32-column layout opens `#android-app-modal` linking to Google Play.
+3. **Native Android App (`com.periodica.app` via Capacitor)**:
+   - Uses Google Play In-App Billing (`periodica_pro_lifetime` etc.) and native bridges in `android/` (do **not** modify `android/` from web-only tasks).
+
+---
+
+## 🌐 3. External Data Sources, CSP & Automation Workflows
+
+- **Approved External Domains (`src/index.html` CSP)**:
+  - Wikipedia API/Embeds: `https://en.wikipedia.org`, `https://*.wikipedia.org`
+  - PubChem Chemistry API: `https://pubchem.ncbi.nlm.org`
+  - Google Fonts (non-blocking load): `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
+  - GitHub Raw Assets: `https://raw.githubusercontent.com`, `https://*.githubusercontent.com`
+  - Remote App Config Placeholder: `https://api.periodica.app`
+- **Automated Daily Blogger Workflow (`.github/workflows/daily_blog_post.yml`)**:
+  - Schedule: `0 4 * * *` (09:30 AM IST daily) + manual `workflow_dispatch`.
+  - GitHub Actions Secrets used: `BLOGGER_SENDER_EMAIL`, `GMAIL_APP_PASSWORD`, `BLOGGER_SECRET_WORD`, `BLOGGER_TARGET_EMAIL`, `PLAY_STORE_URL`.
+  - Local script directory: `blogger_bot/` (`periodica_blogger_bot.py`, `periodica-blogger-bot.js`, `data/blog_history.json`).
+- **PWA / Service Worker (`sw.js`)**:
+  - Network-first for HTML documents/navigation (`CACHE_NAME` bumped on releases, e.g. `periodicaX-v4.5.2`); cache-first with network fallback for static assets.
+
+---
+
+## 🏗️ 4. Codebase Architecture & Build Pipeline
+
+Never edit compiled `public/index.html` directly — edit files inside `src/` and bundle via Python.
 
 ```text
-Periodic-Table/
+Periodica-Web/
 ├── src/
-│   ├── index.html               # Source HTML template & SEO meta
+│   ├── index.html                  # Source HTML template, modals & CSP
 │   ├── css/
-│   │   └── 01_base.css          # Design system & responsive styles
+│   │   ├── 01_base.css             # Core design system & responsive layouts
+│   │   └── 02_simulations.css      # Simulation Lab styles
 │   └── js/
-│       ├── 01_data.js           # 118 Elements data structure
-│       ├── 02_main.js           # Main UI, search, tab switcher & hash routing
-│       ├── 03_orbitals.js       # Three.js 3D Orbital renderer
-│       ├── 04_isotopes_data.js  # Nuclear isotopes database
-│       ├── 05_isotopes.js       # Isotope modal & decay simulator
-│       ├── 06_compounds_data.js # Chemical compounds database
-│       ├── 07_compounds.js      # Compounds grid & search
-│       ├── 08_reactions.js      # Reaction balancer
-│       ├── 09_crystals_data.js  # Crystal structure data
-│       ├── 10_crystals.js       # 3D Crystal lattice renderer
-│       ├── 11_compare.js        # Side-by-side element matrix
-│       └── 12_quiz.js           # Chemistry quiz engine
-├── build.py                     # Python bundler script
-├── index.html                   # Compiled root file for GitHub Pages
-├── public/                      # Public deployment directory
-│   ├── index.html
-│   ├── sitemap.xml              # Auto-generated SEO sitemap
-│   ├── robots.txt               # Search engine directives
-│   └── manifest.json            # PWA Web App manifest
-├── .firebaserc                  # Firebase project configuration
-├── firebase.json                # Firebase Hosting configuration
-└── DEVELOPER_DOCS.md            # Infrastructure reference (This file)
+│       ├── 00_config.js            # AppConfig (bundleId, emails, AdMob/Billing/Update flags)
+│       ├── 01_data.js              # 118 Elements dataset
+│       ├── 02_main.js              # Grid rendering, property heatmaps, view & hash routing
+│       ├── 03_orbitals.js          # Three.js 3D Quantum Orbitals
+│       ├── 04_isotopes_data.js     # Nuclear isotopes dataset
+│       ├── 05_isotopes.js          # Isotopes view & decay simulator
+│       ├── 06_compounds_data.js    # Chemical compounds dataset
+│       ├── 07_compounds.js         # 3D Molecular Compounds
+│       ├── 08_reactions.js         # Equation balancer & enthalpy
+│       ├── 09_crystals_data.js     # Crystal lattice data
+│       ├── 10_crystals.js          # 3D Bravais unit cells
+│       ├── 11_compare.js           # Dual Element Comparator
+│       ├── 12_quiz.js              # Mastery Quiz
+│       ├── 13_platform.js          # Platform detection (isNative, isIOS, isAndroidWeb)
+│       ├── 14_native_services.js   # Native ads/haptics/billing bridges
+│       ├── 15_perf_debugger.js     # Performance diagnostics
+│       ├── 16_wasm_engine.js       # Simulation compute helpers
+│       ├── 17_canvas_grid.js       # High-DPI Canvas periodic table renderer
+│       ├── 18_mcp_bridge.js        # MCP tooling bridge
+│       ├── 19_legend_concepts.js   # Legend anatomy & chemical classification guides
+│       ├── 20_pro_billing.js       # Platform-aware Pro/Free & Play Billing logic
+│       ├── 21_environment_pressure_sim.js
+│       ├── 22_chain_reaction_sim.js
+│       ├── 23_decay_particle_sim.js
+│       ├── 24_molecule_physics_sim.js
+│       ├── 25_simulation_controls.js
+│       └── 26_android_app_gate.js  # Android web Play Store redirect & Property/Category gate
+├── build.py                        # Bundles src/ -> public/index.html & copies static assets
+├── public/                         # Firebase Hosting deploy output
+├── .firebaserc / firebase.json     # Firebase config -> periodica-x-app
+├── sw.js / manifest.json           # Service worker & PWA manifest
+├── robots.txt / sitemap.xml        # Search engine directives (periodica-x-app.web.app)
+├── privacy.html / terms.html       # Legal docs
+└── DEVELOPER_DOCS.md               # PeriodicaX project accounts & infra doc (this file)
 ```
 
 ---
 
-## 🚀 3. How to Build & Deploy
+## 🚀 5. Build & Deploy Commands
 
-### A. Local Build & Compile
-After modifying any files in `src/`, always run the Python build script:
-```bash
+### Build Web Bundle
+```powershell
 python build.py
 ```
-*This compiles `src/` files into `index.html` and `public/index.html`, and regenerates `sitemap.xml` & `robots.txt`.*
 
-### B. Deploying to GitHub Pages (Live Production)
-```bash
-git add .
-git commit -m "Your commit message"
+### Deploy to Firebase Hosting (`periodica-x-app`)
+Ensure Firebase CLI uses the PeriodicaX account in this directory (so other folders' Firebase accounts stay isolated):
+```powershell
+firebase login:use vijayvishwakarma2532002@gmail.com
+firebase deploy --only hosting
+```
+
+### Push to GitHub (`origin/main`)
+```powershell
 git push origin main
 ```
-*GitHub Pages automatically deploys the updated `index.html` at `https://vijay-1010110.github.io/Periodic-Table/`.*
-
-### C. Deploying to Firebase Hosting (Optional Secondary Hosting)
-```bash
-firebase deploy
-```
 
 ---
 
-## 🔗 4. Portable Deep-Linking & Hash Routing Reference
+## 🔗 6. Portable Deep-Linking & Hash Routing Reference
 
-All deep-linking features use relative URL hashes (`./#<route>`), making the application **100% portable** to any domain or hosting provider (GitHub Pages, Firebase, Vercel, Netlify, or Custom Domain) without modifying a single line of code!
-
-| Relative Deep Link | Destination | Example Full URL Format |
+| Relative Deep Link | Destination | Example URL (`periodica-x-app.web.app`) |
 | :--- | :--- | :--- |
-| `./#isotopes` | Opens Isotopes & Half-Life Simulator | `{YOUR_DOMAIN}/#isotopes` |
-| `./#orbitals` | Opens 3D Electron Orbitals View | `{YOUR_DOMAIN}/#orbitals` |
-| `./#compounds` | Opens Chemical Compounds Matrix | `{YOUR_DOMAIN}/#compounds` |
-| `./#reactions` | Opens Chemical Reaction Balancer | `{YOUR_DOMAIN}/#reactions` |
-| `./#crystals` | Opens 3D Crystal Lattices View | `{YOUR_DOMAIN}/#crystals` |
-| `./#compare` | Opens Element Comparison Matrix | `{YOUR_DOMAIN}/#compare` |
-| `./#quiz` | Opens Interactive Chemistry Quiz | `{YOUR_DOMAIN}/#quiz` |
-| `./#element-carbon` | Opens Element detail card for Carbon | `{YOUR_DOMAIN}/#element-carbon` |
-| `./#isotope-carbon` | Opens Isotope decay simulator modal for Carbon | `{YOUR_DOMAIN}/#isotope-carbon` |
-
----
-
-## 📈 5. SEO & Google Indexing Verification
-
-- **Sitemap Location:** `https://vijay-1010110.github.io/Periodic-Table/sitemap.xml`
-- **Robots.txt Location:** `https://vijay-1010110.github.io/Periodic-Table/robots.txt`
-- **Google Search Console Verification Tag:** `ZbZNjpiUNBseMfcBvLLECTlBmqwCRTB-NCTmpHa0e70`
-- **GA4 Measurement ID:** `G-4EN5NFDF90`
-
----
-
-## 📌 6. Reminder / Next Session Tool Integrations
-
-These webmaster tools and analytics integrations are queued for implementation in future sessions:
-
-- [x] **Bing Webmaster Tools:** Import Google Search Console property into Bing Webmaster Tools for auto-indexing on Bing & Yahoo.
-- [x] **Google Search Console Sitemap Submission:** Submit `sitemap.xml` under GSC dashboard.
-- [x] **Microsoft Clarity / Hotjar:** Install heatmap & session recording script in `src/index.html` to monitor user clicks on 3D Orbitals & Isotope Simulator.
-- [x] **Yandex Webmaster & Baidu Webmaster:** Add verification tags for global search engine reach.
-- [ ] **Custom Domain DNS / Cloudflare Integration:** Set up custom domain routing and Cloudflare CDN speed optimization.
+| `./#main` / `./#properties` | Property Interface (Main Table) | `https://periodica-x-app.web.app/#main` |
+| `./#electrons` / `./#orbitals` | 3D Electron Orbitals View | `https://periodica-x-app.web.app/#electrons` |
+| `./#isotopes` | Isotopes & Decay Simulator | `https://periodica-x-app.web.app/#isotopes` |
+| `./#compounds` | 3D Molecular Compounds | `https://periodica-x-app.web.app/#compounds` |
+| `./#reactions` | Chemical Reactions Balancer | `https://periodica-x-app.web.app/#reactions` |
+| `./#crystals` | 3D Crystal Lattices | `https://periodica-x-app.web.app/#crystals` |
+| `./#compare` | Dual Element Comparator | `https://periodica-x-app.web.app/#compare` |
+| `./#quiz` | Interactive Chemistry Quiz | `https://periodica-x-app.web.app/#quiz` |
+| `./#simulations` / `./#simlab` | 3D Simulation Lab | `https://periodica-x-app.web.app/#simulations` |
+| `./#78` / `./#Au` / `./#element-carbon` | Element Detail Card | `https://periodica-x-app.web.app/#Au` |
+| `./#isotope-carbon` | Isotope Decay Modal | `https://periodica-x-app.web.app/#isotope-carbon` |
+| `./#electronegativity` | Property Heatmap View | `https://periodica-x-app.web.app/#electronegativity` |
