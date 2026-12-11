@@ -38,7 +38,7 @@
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     
 
@@ -510,45 +510,163 @@
 
         <div class="logo" style="display: flex; align-items: center; gap: 10px;">
 
-            <svg class="site-logo-icon" width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5)); flex-shrink: 0;">
+            <svg class="site-logo-icon" width="34" height="34" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.45)); flex-shrink: 0;">
+  <defs>
+    <clipPath id="site_tileClip">
+      <rect x="24" y="24" width="464" height="464" rx="106"/>
+    </clipPath>
+    <radialGradient id="site_bgAtmosphere" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#133357"/>
+      <stop offset="38%" stop-color="#0b182e"/>
+      <stop offset="76%" stop-color="#050b18"/>
+      <stop offset="100%" stop-color="#02050c"/>
+    </radialGradient>
+    <linearGradient id="site_rimGrad" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="40%" stop-color="#00d4ff"/>
+      <stop offset="75%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="site_glassSheen" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    
+    <radialGradient id="site_coreAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#2563eb" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+    </radialGradient>
 
-                <rect x="4" y="4" width="92" height="92" rx="18" fill="#0a1426" stroke="url(#carbonBrandGrad)" stroke-width="5"/>
+    <linearGradient id="site_pFrontGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
 
-                <rect x="7" y="7" width="86" height="86" rx="15" fill="none" stroke="rgba(0, 240, 255, 0.2)" stroke-width="1"/>
+    <linearGradient id="site_pDepthGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
 
-                <text x="16" y="26" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="14" fill="#00f0ff">6</text>
+    <linearGradient id="site_accentCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="50%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
 
-                <text x="84" y="26" font-family="'Segoe UI', system-ui, sans-serif" font-weight="800" font-size="10" fill="#10b981" text-anchor="end">12.011</text>
+    <linearGradient id="site_orbitSweep1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.10"/>
+      <stop offset="35%" stop-color="#00f0ff" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="site_orbitSweep2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58"/>
+      <stop offset="45%" stop-color="#00e5ff" stop-opacity="0.20"/>
+      <stop offset="80%" stop-color="#7dd3fc" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.10"/>
+    </linearGradient>
 
-                <text x="50" y="52" dominant-baseline="central" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="52" fill="url(#symBrandGrad)" text-anchor="middle">C</text>
+    <filter id="site_monogramShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000814" flood-opacity="0.75"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#00d4ff" flood-opacity="0.28"/>
+    </filter>
 
-                <text x="50" y="84" font-family="'Segoe UI', system-ui, sans-serif" font-weight="800" font-size="9" fill="#f8fafc" text-anchor="middle" letter-spacing="1.5">CARBON</text>
+    <filter id="site_electronGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
 
-                <defs>
+  </defs>
 
-                    <linearGradient id="carbonBrandGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+  <g clip-path="url(#site_tileClip)">
+    <rect x="24" y="24" width="464" height="464" fill="url(#site_bgAtmosphere)"/>
+    <path d="M 24 24 L 380 24 C 260 150 140 240 24 310 Z" fill="url(#site_glassSheen)"/>
+    
+    <circle cx="256" cy="258" r="192" fill="url(#site_coreAura)"/>
 
-                        <stop stop-color="#00f0ff"/>
+    <!-- Precision Scientific Reticle Circles (within circular safe zone) -->
+    <circle cx="256" cy="260" r="160" fill="none" stroke="rgba(125, 211, 252, 0.14)" stroke-width="1.6" stroke-dasharray="6 8"/>
+    <circle cx="256" cy="260" r="112" fill="none" stroke="rgba(125, 211, 252, 0.08)" stroke-width="1"/>
 
-                        <stop offset="0.5" stop-color="#38bdf8"/>
+    <!-- Quantum Orbital Paths -->
+    <g transform="translate(256, 266)">
+      <ellipse cx="0" cy="0" rx="174" ry="56" fill="none" stroke="url(#site_orbitSweep1)" stroke-width="3.6" transform="rotate(-30)"/>
+      <ellipse cx="0" cy="0" rx="174" ry="56" fill="none" stroke="url(#site_orbitSweep2)" stroke-width="3.6" transform="rotate(30)"/>
+      <g transform="rotate(-30)">
+        <circle cx="-140" cy="-33" r="7.5" fill="#00f0ff" filter="url(#site_electronGlow)"/>
+        <circle cx="-140" cy="-33" r="3" fill="#ffffff"/>
+      </g>
+      <g transform="rotate(30)">
+        <circle cx="150" cy="27" r="7" fill="#38bdf8" filter="url(#site_electronGlow)"/>
+        <circle cx="150" cy="27" r="2.8" fill="#ffffff"/>
+      </g>
+    </g>
 
-                        <stop offset="100" stop-color="#00d4ff"/>
+    <!-- Prominent, Crisp "3D" Badge Positioned Safely Inside Circular Cutout with Clear Separation from P -->
+    <g filter="url(#site_electronGlow)">
+      <text x="106" y="130" font-family="'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-weight="900" font-size="45" fill="url(#site_accentCyanGrad)" letter-spacing="1.5">3D</text>
+    </g>
 
-                    </linearGradient>
+    <!-- Sleek Refined Geometric P (34px stem, balanced counter) + Unified Single-Color Subscript x -->
+    <g transform="translate(8, 12)" filter="url(#site_monogramShadow)">
+      <!-- Subtle 3D Depth Extrusion for P -->
+      <path fill="url(#site_pDepthGrad)" fill-rule="evenodd" transform="translate(5, 7)" d="
+        M 156 374
+        L 156 154
+        Q 156 146 164 146
+        L 252 146
+        A 71 71 0 0 1 252 288
+        L 190 288
+        L 190 366
+        Q 190 374 182 374
+        Z
+        M 190 179
+        L 249 179
+        A 38 38 0 0 1 249 255
+        L 190 255
+        Z
+      "/>
 
-                    <linearGradient id="symBrandGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <!-- Crisp Sleek Front Face of P -->
+      <path fill="url(#site_pFrontGrad)" fill-rule="evenodd" d="
+        M 156 374
+        L 156 154
+        Q 156 146 164 146
+        L 252 146
+        A 71 71 0 0 1 252 288
+        L 190 288
+        L 190 366
+        Q 190 374 182 374
+        Z
+        M 190 179
+        L 249 179
+        A 38 38 0 0 1 249 255
+        L 190 255
+        Z
+      "/>
 
-                        <stop stop-color="#ffffff"/>
+      <!-- Subtle Top-Left Specular Highlight on P -->
+      <path fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="2" d="
+        M 157.5 368 L 157.5 154 Q 157.5 147.5 164 147.5 L 252 147.5 A 69.5 69.5 0 0 1 316 189
+      "/>
 
-                        <stop offset="0.7" stop-color="#f0f9ff"/>
+      <!-- Unified Single-Color Subscript "x" at Base of P -->
+      <path d="M 272 312 L 344 384 M 344 312 L 272 384"
+            stroke="url(#site_accentCyanGrad)" stroke-width="21" stroke-linecap="round" fill="none"/>
+    </g>
 
-                        <stop offset="1" stop-color="#bae6fd"/>
+  </g>
 
-                    </linearGradient>
+  <rect x="26" y="26" width="460" height="460" rx="104" fill="none" stroke="url(#site_rimGrad)" stroke-width="6"/>
+  <rect x="31" y="31" width="450" height="450" rx="99" fill="none" stroke="rgba(255, 255, 255, 0.14)" stroke-width="1.5"/>
+</svg>
 
-                </defs>
-
-            </svg>
 
             <span style="font-weight: 800; font-family: var(--font-ui); font-size: 1.25rem; background: linear-gradient(135deg, #ffffff 0%, #00d4ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">PeriodicaX</span>
 

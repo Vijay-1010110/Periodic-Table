@@ -38,7 +38,7 @@
 
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
     
 
@@ -209,7 +209,8 @@ button, input, select, textarea, a, .nav-btn, .mobile-nav-item, .prop-item, .ele
 }
 
 /* Sidebar close button is strictly for mobile floating panels - hidden on desktop/large screens */
-.sidebar-close-btn {
+.sidebar-close-btn,
+.ed-close-btn {
     display: none !important;
 }
 
@@ -1284,8 +1285,6 @@ body.has-native-slider #temp-custom-slider {
 .d-block { background-color: rgba(217, 70, 239, 0.25); border: 1px solid #d946ef; color: #d946ef; }
 .f-block { background-color: rgba(59, 130, 246, 0.25); border: 1px solid #3b82f6; color: #3b82f6; }
 
-}
-
 /* Sidebar Elements */
 .empty-state { text-align: center; color: var(--text-secondary); padding: 40px 0; }
 .empty-icon { font-size: 3rem; margin-bottom: 10px; opacity: 0.5; }
@@ -1938,23 +1937,23 @@ body.has-native-slider #temp-custom-slider {
         transform: none !important;
         width: 100% !important;
         max-width: 100% !important;
-        padding-left: 95px !important; /* Start at 3rd Column */
+        padding-left: 4px !important;
+        padding-right: 4px !important;
         box-sizing: border-box !important;
     }
     #temp-display-container, #timeline-display-container {
-        position: fixed !important;
-        top: 6px !important;
-        right: max(12px, env(safe-area-inset-right, 0px)) !important;
-        left: auto !important;
-        z-index: 3100 !important;
+        position: static !important;
+        flex-shrink: 0 !important;
+        margin: 0 !important;
+        z-index: 10 !important;
         background: rgba(10, 15, 30, 0.95) !important;
         border: 1px solid rgba(0, 212, 255, 0.4) !important;
         border-radius: 6px !important;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
         height: 22px !important;
-        min-width: 175px !important;
-        font-size: 0.70rem !important;
-        padding: 2px 4px !important;
+        min-width: 0 !important;
+        font-size: 0.68rem !important;
+        padding: 2px 6px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -1964,9 +1963,19 @@ body.has-native-slider #temp-custom-slider {
         display: none !important;
     }
     .temp-controller {
-        height: 24px !important;
-        padding: 0 !important;
+        height: 26px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 0 4px !important;
+        gap: 8px !important;
         background: transparent !important;
+        overflow: hidden !important;
+    }
+    .custom-slider {
+        flex: 1 1 auto !important;
+        min-width: 50px !important;
+        max-width: calc(100% - 175px) !important;
+        height: 20px !important;
     }
     body.has-native-slider #temp-custom-slider, body.has-native-slider #timeline-custom-slider {
         display: none !important;
@@ -2402,6 +2411,11 @@ body.has-native-slider #temp-custom-slider {
         width: 12px !important;
         height: 12px !important;
     }
+}
+
+/* ==========================================================================
+   GLOBAL ELECTRON & ISOTOPE GRID + IN-GRID LEGENDS (Desktop + Mobile)
+   ========================================================================== */
 
     /* Electron Tab Grid Layout & Spacing */
     #view-electrons .view-left {
@@ -2449,19 +2463,30 @@ body.has-native-slider #temp-custom-slider {
     #electrons-grid,
     #isotopes-grid {
         display: grid !important;
-        grid-template-columns: repeat(18, minmax(38px, 1fr)) !important;
-        grid-template-rows: repeat(7, minmax(34px, 1fr)) 8px repeat(2, minmax(34px, 1fr)) !important;
+        grid-template-columns: repeat(18, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(7, minmax(0, 1fr)) 8px repeat(2, minmax(0, 1fr)) !important;
         width: 100% !important;
         height: 100% !important;
-        min-width: 760px !important;
-        min-height: 380px !important;
-        gap: 2px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        gap: 3px !important;
         margin: 0 auto !important;
         box-sizing: border-box !important;
         position: relative !important;
         transition: max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
         touch-action: none !important;
         will-change: transform;
+    }
+
+    @media (max-width: 1000px), (max-height: 520px) {
+        #electrons-grid,
+        #isotopes-grid {
+            grid-template-columns: repeat(18, minmax(38px, 1fr)) !important;
+            grid-template-rows: repeat(7, minmax(34px, 1fr)) 8px repeat(2, minmax(34px, 1fr)) !important;
+            min-width: 760px !important;
+            min-height: 380px !important;
+            gap: 2px !important;
+        }
     }
 
     #electrons-grid.fit-hfill,
@@ -2487,8 +2512,8 @@ body.has-native-slider #temp-custom-slider {
         aspect-ratio: auto !important;
         height: 100% !important;
         width: 100% !important;
-        min-width: 38px !important;
-        min-height: 34px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
         padding: 0 !important;
         margin: 0 !important;
         display: flex !important;
@@ -2499,6 +2524,14 @@ body.has-native-slider #temp-custom-slider {
         position: relative !important;
         overflow: hidden !important;
         border-radius: 4px !important;
+    }
+
+    @media (max-width: 1000px), (max-height: 520px) {
+        #electrons-grid .element-cell,
+        #isotopes-grid .element-cell {
+            min-width: 38px !important;
+            min-height: 34px !important;
+        }
     }
 
     #electrons-grid .element-cell.selected,
@@ -3564,7 +3597,8 @@ body.has-native-slider #temp-custom-slider {
         background: #a855f7;
         transition: width 0.1s linear;
     }
-    
+
+@media (max-width: 1000px), (max-height: 520px) {
     /* Compact 100% Solid Opaque Floating Detail Card for Mobile */
     .view-right {
         position: fixed !important;
@@ -3720,6 +3754,7 @@ body.has-native-slider #temp-custom-slider {
         gap: 4px !important;
         flex-shrink: 0 !important;
     }
+}
 
     /* Compact Element Box Card Design (Matches Grid Element Box) */
     .ed-compact-card {
@@ -3912,7 +3947,8 @@ body.has-native-slider #temp-custom-slider {
         font-size: 0.72rem !important;
         padding: 4px 6px !important;
     }
-    
+
+@media (max-width: 1000px), (max-height: 520px) {
     .in-grid-legend { gap: 2px; }
     .legend-box { padding: 4px 5px; }
     .legend-box-content { gap: 3px; }
@@ -3994,6 +4030,135 @@ body.has-native-slider #temp-custom-slider {
     .compound-type-tag {
         font-size: 0.62rem !important;
         padding: 1px 6px !important;
+    }
+}
+
+/* ==========================================================================
+   DESKTOP POLISH FOR PROPERTY, ELECTRONS & ISOTOPES TABS (>1000px x >520px)
+   ========================================================================== */
+@media (min-width: 1001px) and (min-height: 521px) {
+    .in-grid-legend .metalloids-items {
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        min-height: 0 !important;
+    }
+    .in-grid-legend .metalloids-items .legend-item {
+        flex: 1 !important;
+        width: 100% !important;
+    }
+
+    #view-electrons .view-left,
+    #view-isotopes .view-left {
+        padding: 8px 14px 12px 14px !important;
+    }
+
+    #view-isotopes .table-controls {
+        margin-bottom: 6px !important;
+    }
+
+    #electrons-grid .cell-num,
+    #isotopes-grid .cell-num {
+        font-size: 0.52rem !important;
+        top: 2px !important;
+        left: 3px !important;
+    }
+    #electrons-grid .cell-sym,
+    #isotopes-grid .cell-sym {
+        font-size: 0.92rem !important;
+    }
+    #electrons-grid .cell-name,
+    #isotopes-grid .cell-name {
+        font-size: 0.45rem !important;
+    }
+    #electrons-grid .cell-value,
+    #isotopes-grid .cell-value {
+        font-size: 0.40rem !important;
+    }
+
+    #elec-in-grid-legend .unified-aufbau-panel {
+        padding: 5px 10px !important;
+    }
+    #elec-in-grid-legend .legend-box-title {
+        font-size: 0.62rem !important;
+    }
+    #elec-in-grid-legend .exception-indicator-item {
+        font-size: 0.52rem !important;
+        padding: 2px 7px !important;
+    }
+    #elec-in-grid-legend .elec-block-item {
+        flex: 0 0 68px !important;
+        padding: 0 6px !important;
+    }
+    #elec-in-grid-legend .aufbau-subshell-track {
+        gap: 3px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+    }
+    #elec-in-grid-legend .aufbau-subshell-track::-webkit-scrollbar {
+        display: none !important;
+    }
+    #elec-in-grid-legend .subshell-group {
+        padding: 0 3px !important;
+        gap: 2px !important;
+        max-height: 22px !important;
+        flex-shrink: 0 !important;
+    }
+    #elec-in-grid-legend .subshell-label {
+        font-size: 0.56rem !important;
+    }
+    #elec-in-grid-legend .orbital-box {
+        width: 11px !important;
+        height: 16px !important;
+        font-size: 0.58rem !important;
+    }
+
+    #iso-in-grid-legend .unified-isotope-panel {
+        padding: 6px 10px !important;
+        gap: 4px !important;
+    }
+    #iso-in-grid-legend .legend-box-title {
+        font-size: 0.64rem !important;
+    }
+    #iso-in-grid-legend .iso-target-indicator {
+        font-size: 0.58rem !important;
+        padding: 2px 8px !important;
+    }
+    #iso-in-grid-legend .iso-stability-column {
+        width: 148px !important;
+        gap: 4px !important;
+    }
+    #iso-in-grid-legend .iso-stab-title {
+        font-size: 0.58rem !important;
+    }
+    #iso-in-grid-legend .iso-stab-badge {
+        font-size: 0.52rem !important;
+    }
+    #iso-in-grid-legend .iso-stab-desc {
+        font-size: 0.46rem !important;
+    }
+    #iso-in-grid-legend .iso-decay-grid {
+        gap: 4px 6px !important;
+    }
+    #iso-in-grid-legend .iso-mode-pill {
+        font-size: 0.58rem !important;
+        padding: 1px 6px !important;
+    }
+    #iso-in-grid-legend .iso-mode-count {
+        font-size: 0.52rem !important;
+    }
+    #iso-in-grid-legend .iso-mode-sub {
+        font-size: 0.46rem !important;
+    }
+
+    .view-right#iso-primary-sidebar.is-extended {
+        width: min(740px, 50vw) !important;
+        max-width: min(740px, 50vw) !important;
+        transition: width 0.22s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+    }
+    .view-right#iso-primary-sidebar .iso-pane-primary {
+        padding-right: 4px !important;
     }
 }
 
@@ -6160,8 +6325,6 @@ body.has-native-slider #temp-custom-slider {
     gap: 10px !important;
     max-height: none !important;
     overflow: visible !important;
-}
-
 }
 
 /* Reactions View Styles */
@@ -11569,6 +11732,19 @@ body.is-pro-user .nav-pro-pill {
     margin: 0;
 }
 
+/* Discovery Timeline: Dark unlit element card before discovery year */
+.element-cell.timeline-undiscovered {
+    background: linear-gradient(180deg, #0f172a 0%, #060a12 100%) !important;
+    border-color: rgba(51, 65, 85, 0.55) !important;
+    box-shadow: none !important;
+    opacity: 0.92 !important;
+    filter: none !important;
+}
+.element-cell.timeline-undiscovered * {
+    color: rgba(148, 163, 184, 0.34) !important;
+    text-shadow: none !important;
+}
+
 /* 02_simulations.css */
 /**
  * PERIODICA 3D - Simulation Lab & Physics Suite Styles
@@ -13297,7 +13473,7 @@ window.AppConfig = {
     app: {
         name: "Periodica 3D",
         playStoreTitle: "Periodica 3D: Periodic Table",
-        version: "4.5.2",
+        version: "4.5.3",
         bundleId: "com.periodica.app",
         developerName: "Vijay-1010110",
         contactEmail: "periodicax.support@gmail.com",
@@ -13397,10 +13573,10 @@ window.Platform = (function() {
     const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
     const isAndroid = /android/i.test(userAgent);
 
-    // Check if running in mobile browser on Android (not inside native app wrapper)
+    // Check if running in mobile browser on Android (not inside native app wrapper, and strictly NOT iOS or desktop)
     const urlParams = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
     const forceAndroid = urlParams ? (urlParams.get('android_test') === '1' || urlParams.get('simulate') === 'android') : false;
-    const isAndroidWeb = (isAndroid || forceAndroid) && !isCapacitorNative;
+    const isAndroidWeb = ((isAndroid && !isIOS) || forceAndroid) && !isCapacitorNative;
     window.isAndroidWeb = isAndroidWeb;
 
     const platform = {
@@ -24215,8 +24391,15 @@ window.PeriodicCanvasGrid = (function() {
                 min-height: 0 !important;
             }
             .in-grid-legend .metalloids-items {
+                flex: 1 !important;
+                display: flex !important;
                 flex-direction: column !important;
+                gap: 1.5px !important;
                 min-height: 0 !important;
+            }
+            .in-grid-legend .metalloids-items .legend-item {
+                flex: 1 !important;
+                width: 100% !important;
             }
             .in-grid-legend .legend-col-nonmetals {
                 flex: 2.35 !important;
@@ -24927,13 +25110,20 @@ window.PeriodicCanvasGrid = (function() {
             }
 
             // Discovery Year Timeline Filter
-            if (activeProp === 'discoveryYear' && typeof window.currentTimelineYear !== 'undefined') {
+            const timelineY = (typeof window.currentTimelineYear !== 'undefined')
+                ? window.currentTimelineYear
+                : (typeof currentTimelineYear !== 'undefined' ? currentTimelineYear : 2026);
+            const isDiscoveryTimeline = (activeProp === 'discoveryYear');
+            let isUndiscovered = false;
+            if (isDiscoveryTimeline) {
                 const disc = el.discoveryYear;
                 const dYear = disc === 'Ancient' ? -10000 : Number(disc);
-                if (!isNaN(dYear) && dYear > window.currentTimelineYear) {
+                if (isNaN(dYear) || dYear > timelineY) {
+                    isUndiscovered = true;
                     isHighlighted = false;
                 }
             }
+            const isDimmedByFilter = isUndiscovered || (!!activeHighlight && !isHighlighted);
 
             const stateColor = STATE_COLORS[stateCode] || '#ffffff';
             const isSelected = (selZ === i);
@@ -24943,13 +25133,13 @@ window.PeriodicCanvasGrid = (function() {
 
             // Dynamic opacity based on highlighting and selection
             let baseAlpha, borderAlpha;
-            if (activeHighlight || (activeProp === 'discoveryYear' && typeof window.currentTimelineYear !== 'undefined')) {
-                if (isHighlighted) {
-                    baseAlpha = isSelected ? 0.98 : (isHovered ? 0.95 : 0.88);
+            if (activeHighlight || isDiscoveryTimeline) {
+                if (!isDimmedByFilter) {
+                    baseAlpha = isSelected ? 0.98 : (isHovered ? 0.95 : 0.90);
                     borderAlpha = 1.0;
                 } else {
                     baseAlpha = 0.08;
-                    borderAlpha = 0.15;
+                    borderAlpha = 0.20;
                 }
             } else {
                 baseAlpha = isSelected ? 0.98 : (isHovered ? 0.95 : 0.90);
@@ -24962,7 +25152,12 @@ window.PeriodicCanvasGrid = (function() {
             ctx.roundRect(x, y, w, h, cornerRadius);
 
             let cardGrad;
-            if (activeHighlight && !isHighlighted) {
+            if (isUndiscovered) {
+                // Dark background card for undiscovered elements until slider reaches their discovery year
+                cardGrad = ctx.createLinearGradient(x, y, x, y + h);
+                cardGrad.addColorStop(0, isSelected ? '#172033' : '#0f172a');
+                cardGrad.addColorStop(1, isSelected ? '#0b1120' : '#060a12');
+            } else if (activeHighlight && !isHighlighted) {
                 // Dimmed element card
                 cardGrad = ctx.createLinearGradient(x, y, x, y + h);
                 cardGrad.addColorStop(0, hexToRgba(cardHex, 0.08));
@@ -24978,8 +25173,8 @@ window.PeriodicCanvasGrid = (function() {
             ctx.fillStyle = cardGrad;
             ctx.fill();
 
-            // 2.5D Tactile Depth: Specular top highlight bevel line
-            if (!activeHighlight || isHighlighted) {
+            // 2.5D Tactile Depth: Specular top highlight bevel line (only on illuminated / discovered cards)
+            if (!isDimmedByFilter) {
                 ctx.fillStyle = isSelected ? 'rgba(255, 255, 255, 0.75)' : (isHovered ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.35)');
                 ctx.fillRect(x + 1, y + 1, w - 2, 1.2);
 
@@ -24999,10 +25194,12 @@ window.PeriodicCanvasGrid = (function() {
                 ? '#00f0ff' 
                 : (isHovered 
                     ? 'rgba(255, 255, 255, 0.95)' 
-                    : (isStateSolid 
-                        ? 'rgba(255, 255, 255, 0.95)' 
-                        : hexToRgba(cardHex, borderAlpha)));
-            ctx.lineWidth = isSelected ? 2.5 : (isHovered ? 2.0 : (activeHighlight && isHighlighted ? 1.8 : 1.0));
+                    : (isUndiscovered
+                        ? 'rgba(51, 65, 85, 0.55)'
+                        : (isStateSolid 
+                            ? 'rgba(255, 255, 255, 0.95)' 
+                            : hexToRgba(cardHex, borderAlpha))));
+            ctx.lineWidth = isSelected ? 2.5 : (isHovered ? 2.0 : (activeHighlight && isHighlighted && !isUndiscovered ? 1.8 : 1.0));
             ctx.stroke();
             ctx.setLineDash([]);
 
@@ -25015,13 +25212,13 @@ window.PeriodicCanvasGrid = (function() {
                 ctx.stroke();
                 ctx.shadowBlur = 0;
             } else if (isHovered) {
-                ctx.shadowColor = cardHex;
+                ctx.shadowColor = isUndiscovered ? '#94a3b8' : cardHex;
                 ctx.shadowBlur = 10;
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 2.0;
                 ctx.stroke();
                 ctx.shadowBlur = 0;
-            } else if (activeHighlight && isHighlighted) {
+            } else if (activeHighlight && isHighlighted && !isUndiscovered) {
                 ctx.shadowColor = cardHex;
                 ctx.shadowBlur = 6;
                 ctx.strokeStyle = hexToRgba(cardHex, 0.95);
@@ -25031,14 +25228,19 @@ window.PeriodicCanvasGrid = (function() {
             }
 
             // Typography Metrics & Opacity
-            const textDim = (activeHighlight && !isHighlighted);
+            const textDim = (!!activeHighlight && !isHighlighted);
             let numColor, symColorDirect, nameColor, massColor;
 
             const rgbComp = hexToRgbComponents(cardHex);
             const cardLum = (rgbComp[0] * 299 + rgbComp[1] * 587 + rgbComp[2] * 114) / 1000;
-            const isBrightCard = (cardLum > 185) || isStateSolid;
+            const isBrightCard = !isUndiscovered && ((cardLum > 185) || isStateSolid);
 
-            if (isBrightCard) {
+            if (isUndiscovered) {
+                numColor = 'rgba(148, 163, 184, 0.28)';
+                symColorDirect = 'rgba(148, 163, 184, 0.34)';
+                nameColor = 'rgba(148, 163, 184, 0.22)';
+                massColor = 'rgba(148, 163, 184, 0.18)';
+            } else if (isBrightCard) {
                 numColor = textDim ? 'rgba(15, 23, 42, 0.25)' : (isSelected ? '#0f172a' : 'rgba(15, 23, 42, 0.90)');
                 symColorDirect = textDim ? 'rgba(15, 23, 42, 0.25)' : (isSelected ? '#000000' : '#0f172a');
                 nameColor = textDim ? 'rgba(30, 41, 59, 0.20)' : (isSelected ? '#0f172a' : 'rgba(30, 41, 59, 0.95)');
@@ -25068,7 +25270,9 @@ window.PeriodicCanvasGrid = (function() {
             ctx.fillStyle = symColorDirect;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            if (isSelected) {
+            if (isUndiscovered) {
+                ctx.shadowBlur = 0;
+            } else if (isSelected) {
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
                 ctx.shadowBlur = 4;
             } else {
@@ -102618,7 +102822,8 @@ window.lockedLegendType = null;
 
 window.lockedLegendGroup = null;
 
-let currentTimelineYear = 2025;
+let currentTimelineYear = 2026;
+window.currentTimelineYear = 2026;
 
 let currentSearchQuery = '';
 
@@ -103237,89 +103442,49 @@ function applyOptimizedTemperatureUpdate(k) {
 
 
 function applyOptimizedTimelineUpdate(year) {
-
     currentTimelineYear = year;
-
     window.currentTimelineYear = year;
-
     const isMain = currentView === 'main';
-
     if (!isMain || currentProperty !== 'discoveryYear') return;
 
-
-
     // Update discovery count in top readout
-
     const countEl = document.getElementById('timeline-count');
-
     if (countEl && typeof elementsData !== 'undefined') {
-
         let count = 0;
-
         for (let i = 0; i < elementsData.length; i++) {
-
             const dy = elementsData[i].discoveryYear;
-
             if (dy === 'Ancient' || Number(dy) <= year) {
-
                 count++;
-
             }
-
         }
-
         countEl.textContent = `${count} / 118 Discovered`;
-
     }
-
-
 
     const items = getGridCellCache();
-
     if (items && items.length > 0) {
-
         for (let i = 0; i < items.length; i++) {
-
             const item = items[i];
-
             if (item.elData.discoveryYear === 'Ancient') {
-
+                item.cell.classList.remove('timeline-undiscovered');
                 item.cell.style.opacity = '1';
-
                 item.cell.style.filter = 'none';
-
             } else {
-
                 const dYear = item.discYear;
-
-                if (!isNaN(dYear) && dYear > year) {
-
-                    item.cell.style.opacity = '0.2';
-
-                    item.cell.style.filter = 'grayscale(1)';
-
-                } else {
-
-                    item.cell.style.opacity = '1';
-
-                    item.cell.style.filter = 'none';
-
-                }
-
+                const isUndisc = !isNaN(dYear) && dYear > year;
+                item.cell.classList.toggle('timeline-undiscovered', isUndisc);
+                item.cell.style.opacity = '';
+                item.cell.style.filter = 'none';
             }
-
         }
-
     }
 
-
+    if (typeof updateTimelineDisplay === 'function') {
+        updateTimelineDisplay();
+    }
 
     if (window.PeriodicCanvasGrid && typeof window.PeriodicCanvasGrid.render === 'function') {
-
         window.PeriodicCanvasGrid.render();
-
     }
-
 }
 
 
@@ -104546,15 +104711,19 @@ function handleHashRouting() {
 
         switchView('properties', false);
 
-        currentProperty = propMap[hash];
+        const targetProp = propMap[hash];
 
-        document.querySelectorAll('.prop-item:not(.elec-prop-item)').forEach(p => p.classList.remove('active'));
+        if (targetProp !== 'category' && window.isProUser && !window.isProUser()) {
 
-        const propEl = document.querySelector(`.prop-item[data-prop="${propMap[hash]}"]`);
+            setTableProperty('category');
 
-        if (propEl) propEl.classList.add('active');
+            if (window.openProPaywallModal) window.openProPaywallModal(targetProp);
 
-        updateGridVisuals();
+            return;
+
+        }
+
+        setTableProperty(targetProp);
 
     if (window.DomGridZoomController) {
         window.DomGridZoomController.init();
@@ -107376,42 +107545,24 @@ function updateGridVisuals(force = false) {
 
 
 
-        // Timeline opacity logic
-
+        // Timeline dark-background vs illuminated-color logic
         if (isMain && currentProperty === 'discoveryYear') {
-
+            window.currentTimelineYear = currentTimelineYear;
             if (elData.discoveryYear === 'Ancient') {
-
+                cell.classList.remove('timeline-undiscovered');
                 cell.style.opacity = '1';
-
                 cell.style.filter = 'none';
-
             } else {
-
                 const dYear = parseInt(elData.discoveryYear);
-
-                if (!isNaN(dYear) && dYear > currentTimelineYear) {
-
-                    cell.style.opacity = '0.2';
-
-                    cell.style.filter = 'grayscale(1)';
-
-                } else {
-
-                    cell.style.opacity = '1';
-
-                    cell.style.filter = 'none';
-
-                }
-
+                const isUndisc = !isNaN(dYear) && dYear > currentTimelineYear;
+                cell.classList.toggle('timeline-undiscovered', isUndisc);
+                cell.style.opacity = '';
+                cell.style.filter = 'none';
             }
-
         } else {
-
+            cell.classList.remove('timeline-undiscovered');
             cell.style.opacity = '1';
-
             cell.style.filter = 'none';
-
         }
 
 
@@ -107496,9 +107647,21 @@ function updateGridVisuals(force = false) {
     clearLegendHighlighting();
 
     if (isMain) {
-
+        if (currentProperty === 'discoveryYear') {
+            window.currentTimelineYear = currentTimelineYear;
+            const countEl = document.getElementById('timeline-count');
+            if (countEl && typeof elementsData !== 'undefined') {
+                let count = 0;
+                for (let i = 0; i < elementsData.length; i++) {
+                    const dy = elementsData[i].discoveryYear;
+                    if (dy === 'Ancient' || Number(dy) <= currentTimelineYear) count++;
+                }
+                countEl.textContent = `${count} / 118 Discovered`;
+            }
+            if (typeof updateTimelineDisplay === 'function') updateTimelineDisplay();
+        }
         renderLegend();
-
+        if (typeof syncNativeSliderVisibility === 'function') syncNativeSliderVisibility();
     }
 
     updateSelectedCardVisuals();
@@ -109952,9 +110115,7 @@ function renderAufbauDiagram(configStr) {
             
 
             if (window.OrbitalViewer) {
-
-                window.OrbitalViewer.drawOrbital(n, l, 'all');
-
+                window.OrbitalViewer.drawOrbital(n, l, l === 1 ? 1 : 0);
             }
 
 
@@ -110049,16 +110210,11 @@ function renderAufbauDiagram(configStr) {
 
 
 
-    // Automatically show the valence shell in 3D viewer when Aufbau is rendered
-
+    // Automatically show the valence shell (single orientation) in 3D viewer when Aufbau is rendered
     if (window.OrbitalViewer && lastFilledSubshell) {
-
         const nMatch = parseInt(lastFilledSubshell[0]);
-
         const lMatch = getLValue(lastFilledSubshell[1]);
-
-        window.OrbitalViewer.drawOrbital(nMatch, lMatch, 'all');
-
+        window.OrbitalViewer.drawOrbital(nMatch, lMatch, lMatch === 1 ? 1 : 0);
     }
 
 }
@@ -110503,6 +110659,11 @@ function setupLayoutToggle() {
 
         if (currentView !== 'main' && currentView !== 'properties') return;
 
+        if ((window.isAndroidWeb || window.Platform?.isAndroidWeb) && typeof window.openAndroidAppModal === 'function') {
+            window.openAndroidAppModal('32col');
+            return;
+        }
+
 
 
         savedPropertyLayoutMode = savedPropertyLayoutMode === '18col' ? '32col' : '18col';
@@ -110760,17 +110921,47 @@ window.addEventListener('DOMContentLoaded', () => {
 
         }
 
-        // Pre-warm electron sidebar for default Carbon (Z=6)
+        // Pre-warm electron sidebar without overwriting any already-selected element on Main/Isotopes view
 
         if (typeof selectElement === 'function') {
 
             const savedV = currentView;
 
+            const savedEl = selectedElement;
+
+            const targetZ = savedEl ? savedEl.atomicNumber : 6;
+
             currentView = 'electrons';
 
-            selectElement(6, false, false);
+            selectElement(targetZ, false, false);
 
             currentView = savedV;
+
+            if (savedEl) {
+
+                selectedElement = savedEl;
+
+                if (savedV === 'main') {
+
+                    document.getElementById('dh-number').innerText = savedEl.atomicNumber;
+
+                    document.getElementById('dh-mass').innerText = savedEl.atomicMass;
+
+                    document.getElementById('dh-symbol').innerText = savedEl.symbol;
+
+                    document.getElementById('dh-name').innerText = savedEl.name;
+
+                }
+
+                updateSidebarValues(true);
+
+                updateSelectedCardVisuals();
+
+            } else {
+
+                selectedElement = null;
+
+            }
 
         }
 
@@ -111297,6 +111488,7 @@ function openTableTypeModal() {
         grid.innerHTML = config.options.map(opt => {
 
             const isActive = opt.key === activeKey;
+            const isAndroidLocked = (window.isAndroidWeb || window.Platform?.isAndroidWeb) && view === 'main' && opt.key !== 'category';
 
             return `
 
@@ -111306,7 +111498,7 @@ function openTableTypeModal() {
 
                     <div class="type-info">
 
-                        <span class="type-name">${opt.name}</span>
+                        <span class="type-name">${opt.name}${isAndroidLocked ? ' <span class="nav-pro-pill" style="display:inline-block;margin-left:6px;vertical-align:middle;">🔒 APP</span>' : ''}</span>
 
                         <span class="type-desc">${opt.desc}</span>
 
@@ -113905,9 +114097,9 @@ window.dismissRateUsLater = dismissRateUsLater;
 
    ========================================================================== */
 
-const APP_CURRENT_VERSION = window.AppConfig?.app?.version || '4.5.2';
+const APP_CURRENT_VERSION = window.AppConfig?.app?.version || '4.5.3';
 
-const APP_VERSION_CODE = 4512;
+const APP_VERSION_CODE = 4513;
 
 window.isAppUpdateMandatory = false;
 
@@ -114773,8 +114965,21 @@ window.OrbitalViewer = {
     modalSlicePlane2: null,
     modalCurrentN: 2,
     modalCurrentL: 1,
-    modalCurrentM: 'all',
+    modalCurrentM: 1,
     modalBindingEnergy_eV: 13.6,
+
+    _getDefaultM: function(l) {
+        return l === 1 ? 1 : 0;
+    },
+
+    _normalizeSingleM: function(l, mParam) {
+        if (mParam === undefined || mParam === null || mParam === 'all' || mParam === '') {
+            return this._getDefaultM(l);
+        }
+        const parsed = parseInt(mParam, 10);
+        if (isNaN(parsed)) return this._getDefaultM(l);
+        return Math.max(-l, Math.min(l, parsed));
+    },
 
     init: function(containerId) {
         const container = document.getElementById(containerId);
@@ -114783,18 +114988,18 @@ window.OrbitalViewer = {
         if (this.renderer) return;
 
         this.scene = new THREE.Scene();
-        
+
         let width = container.clientWidth || 300;
         let height = container.clientHeight || 200;
 
-        this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        this.camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 1000);
         this.camera.position.z = 8;
         this.camera.position.y = 2;
-        this.camera.lookAt(0,0,0);
+        this.camera.lookAt(0, 0, 0);
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         this.renderer.localClippingEnabled = true;
         container.appendChild(this.renderer.domElement);
 
@@ -114808,7 +115013,7 @@ window.OrbitalViewer = {
         const dirLight2 = new THREE.DirectionalLight(0x00d4ff, 0.5);
         dirLight2.position.set(-5, -5, -5);
         this.scene.add(dirLight2);
-        
+
         const axesHelper = new THREE.AxesHelper(3);
         this.scene.add(axesHelper);
 
@@ -114848,9 +115053,10 @@ window.OrbitalViewer = {
             }, { passive: true });
         }
 
+        // With clipIntersection: true, only the single front-right quadrant (x > 0 && z > 0) is sliced out
         this.slicePlane1 = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
         this.slicePlane2 = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
-        
+
         this.drawOrbital();
         if (typeof currentView !== 'undefined' && currentView === 'electrons') {
             this.start();
@@ -114859,7 +115065,8 @@ window.OrbitalViewer = {
         window.addEventListener('resize', () => this.resize());
 
         const sliceToggle = document.getElementById('slice-orbital');
-        if (sliceToggle) {
+        if (sliceToggle && !sliceToggle.hasAttribute('data-orbital-listener')) {
+            sliceToggle.setAttribute('data-orbital-listener', 'true');
             sliceToggle.addEventListener('change', () => this.drawOrbital());
         }
     },
@@ -114871,7 +115078,7 @@ window.OrbitalViewer = {
         const h = container.clientHeight;
         if (w > 0 && h > 0) {
             if (this._lastWidth === w && this._lastHeight === h) {
-                return; // Fast path: WebGL buffer already matches exact dimensions! Skip canvas reallocation.
+                return;
             }
             this._lastWidth = w;
             this._lastHeight = h;
@@ -114892,7 +115099,7 @@ window.OrbitalViewer = {
             else if (elData.radius.covalent) r = elData.radius.covalent;
         }
         this.currentElementRadius = r;
-        
+
         let maxN = 1;
         if (elData.electronConfiguration) {
             const parts = elData.electronConfiguration.split(' ');
@@ -114906,6 +115113,17 @@ window.OrbitalViewer = {
         this.outermostN = maxN;
     },
 
+    _getOrientationSubLabel: function(l, mlStr) {
+        const lChar = l === 0 ? 's' : (l === 1 ? 'p' : (l === 2 ? 'd' : 'f'));
+        if (lChar === 's') return '';
+        if (lChar === 'p') {
+            if (mlStr === '1') return 'x';
+            if (mlStr === '0') return 'y';
+            if (mlStr === '-1') return 'z';
+        }
+        return ` (m=${mlStr})`;
+    },
+
     updateInfoOverlay: function(n, l, mlStr, calculatedRadius, bindingEnergy) {
         const elNameBox = document.getElementById('oi-element');
         const orbitalBox = document.getElementById('oi-orbital');
@@ -114913,47 +115131,34 @@ window.OrbitalViewer = {
         const quantumBox = document.getElementById('oi-quantum');
         const bindingBox = document.getElementById('oi-binding');
         const bindingUnit = document.getElementById('oi-binding-unit');
-        
+
         if (elNameBox && this.currentElementData) {
             elNameBox.textContent = `${this.currentElementData.name} (${this.currentElementData.symbol})`;
         }
-        
+
         if (orbitalBox) {
             const lChar = l === 0 ? 's' : (l === 1 ? 'p' : (l === 2 ? 'd' : 'f'));
-            let orientation = '';
-            if (mlStr !== 'all') {
-                if (lChar === 'p') {
-                    if (mlStr === '-1') orientation = 'x';
-                    if (mlStr === '0') orientation = 'y';
-                    if (mlStr === '1') orientation = 'z';
-                } else {
-                    orientation = ` (m=${mlStr})`;
-                }
-            }
+            const orientation = this._getOrientationSubLabel(l, mlStr);
             orbitalBox.innerHTML = `${n}${lChar}<sub>${orientation}</sub>`;
         }
-        
+
         if (radiusBox) {
             let formattedRadius = parseFloat(calculatedRadius.toFixed(2));
             radiusBox.textContent = `Radius: ~${formattedRadius} pm`;
         }
 
         if (quantumBox) {
-            if (mlStr === 'all') {
-                quantumBox.innerHTML = `n=${n}, ℓ=${l}, m<sub>ℓ</sub>=...`;
-            } else {
-                quantumBox.innerHTML = `n=${n}, ℓ=${l}, m<sub>ℓ</sub>=${mlStr}`;
-            }
+            quantumBox.innerHTML = `n=${n}, ℓ=${l}, m<sub>ℓ</sub>=${mlStr}`;
         }
-        
+
         if (bindingBox && bindingEnergy !== undefined) {
             window.currentBindingEnergy_eV = bindingEnergy;
-            
+
             const updateBindingText = () => {
                 const isKj = bindingUnit && bindingUnit.value === 'kJ';
                 let val = window.currentBindingEnergy_eV;
                 let unitStr = "eV";
-                
+
                 if (isKj) {
                     val *= 96.485;
                     unitStr = "kJ/mol";
@@ -114965,81 +115170,139 @@ window.OrbitalViewer = {
                 }
                 bindingBox.textContent = `E ≈ -${parseFloat(val.toFixed(2))} ${unitStr}`;
             };
-            
+
             if (bindingUnit && !bindingUnit.hasAttribute('data-listener-attached')) {
                 bindingUnit.setAttribute('data-listener-attached', 'true');
                 bindingUnit.addEventListener('change', updateBindingText);
             }
-            
+
             updateBindingText();
         }
     },
 
-    // Mathematical Helpers for Geometry Generation (Optimized 32x32 for 60fps mobile WebGL)
-    _createOrbitalGeometry: function(lType, mType, radius, colorPosHex, colorNegHex, isAllView) {
-        const geom = new THREE.SphereGeometry(radius, 32, 32);
-        const pos = geom.attributes.position;
-        const colors = [];
-        const colorP = new THREE.Color(colorPosHex);
-        const colorN = new THREE.Color(colorNegHex);
-        
-        for (let i = 0; i < pos.count; i++) {
-            const x = pos.getX(i);
-            const y = pos.getY(i);
-            const z = pos.getZ(i);
-            
-            const nx = x / radius;
-            const ny = y / radius;
-            const nz = z / radius;
-            
-            let Y = 0;
-            if (lType === 0) {
-                Y = 1.0;
-            } else if (lType === 1) {
-                if (mType === 0) Y = ny;
-                else if (mType === 1) Y = nx;
-                else if (mType === -1) Y = nz;
-            } else if (lType === 2) {
-                if (mType === 0) Y = (3.0 * ny * ny - 1.0) / 2.0;
-                else if (mType === 1) Y = Math.sqrt(3.0) * nx * ny;
-                else if (mType === -1) Y = Math.sqrt(3.0) * nz * ny;
-                else if (mType === 2) Y = Math.sqrt(3.0) / 2.0 * (nx * nx - nz * nz);
-                else if (mType === -2) Y = Math.sqrt(3.0) * nx * nz;
-            } else if (lType === 3) {
-                if (mType === 0) Y = 0.5 * ny * (5.0 * ny * ny - 3.0);
-                else if (mType === 1) Y = Math.sqrt(6.0)/4.0 * nx * (5.0 * ny * ny - 1.0);
-                else if (mType === -1) Y = Math.sqrt(6.0)/4.0 * nz * (5.0 * ny * ny - 1.0);
-                else if (mType === 2) Y = Math.sqrt(15.0)/2.0 * ny * (nx * nx - nz * nz);
-                else if (mType === -2) Y = Math.sqrt(15.0) * nx * ny * nz;
-                else if (mType === 3) Y = Math.sqrt(10.0)/4.0 * nx * (nx * nx - 3.0 * nz * nz);
-                else if (mType === -3) Y = Math.sqrt(10.0)/4.0 * nz * (3.0 * nx * nx - nz * nz);
-            }
-            
-            const absY = Math.abs(Y);
-            const scale = lType === 0 ? 1.0 : Math.pow(absY, 0.35);
-            
-            pos.setXYZ(i, x * scale, y * scale, z * scale);
-            
-            if (isAllView) {
-                colors.push(colorP.r, colorP.g, colorP.b);
-            } else {
-                if (Y > 0) colors.push(colorP.r, colorP.g, colorP.b);
-                else colors.push(colorN.r, colorN.g, colorN.b);
-            }
+    // High-resolution smooth spherical geometry (80x64 segments align nodal planes cleanly with mesh edges)
+    _evalAngularHarmonic: function(lType, mType, nx, ny, nz) {
+        if (lType === 0) return 1.0;
+        if (lType === 1) {
+            if (mType === 0) return ny;
+            if (mType === 1) return nx;
+            if (mType === -1) return nz;
+            return ny;
         }
-        
-        geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-        geom.computeVertexNormals();
-        return geom;
+        if (lType === 2) {
+            if (mType === 0) return (3.0 * ny * ny - 1.0) / 2.0;
+            if (mType === 1) return Math.sqrt(3.0) * nx * ny;
+            if (mType === -1) return Math.sqrt(3.0) * nz * ny;
+            if (mType === 2) return Math.sqrt(3.0) / 2.0 * (nx * nx - nz * nz);
+            if (mType === -2) return Math.sqrt(3.0) * nx * nz;
+            return (3.0 * ny * ny - 1.0) / 2.0;
+        }
+        if (lType === 3) {
+            if (mType === 0) return 0.5 * ny * (5.0 * ny * ny - 3.0);
+            if (mType === 1) return Math.sqrt(6.0) / 4.0 * nx * (5.0 * ny * ny - 1.0);
+            if (mType === -1) return Math.sqrt(6.0) / 4.0 * nz * (5.0 * ny * ny - 1.0);
+            if (mType === 2) return Math.sqrt(15.0) / 2.0 * ny * (nx * nx - nz * nz);
+            if (mType === -2) return Math.sqrt(15.0) * nx * ny * nz;
+            if (mType === 3) return Math.sqrt(10.0) / 4.0 * nx * (nx * nx - 3.0 * nz * nz);
+            if (mType === -3) return Math.sqrt(10.0) / 4.0 * nz * (3.0 * nx * nx - nz * nz);
+            return 0.5 * ny * (5.0 * ny * ny - 3.0);
+        }
+        return 1.0;
+    },
+
+    _getAngularExponent: function(lType) {
+        if (lType === 0) return 1.0;
+        if (lType === 1) return 0.78;
+        if (lType === 2) return 0.65;
+        return 0.55;
+    },
+
+    _createOrbitalLobeGeometries: function(lType, mType, radius) {
+        const baseGeom = new THREE.SphereGeometry(radius, 88, 72);
+        const basePos = baseGeom.attributes.position;
+        const baseIndex = baseGeom.index;
+        const count = basePos.count;
+        const angularExp = this._getAngularExponent(lType);
+
+        const yVals = new Float32Array(count);
+        const scales = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+            const x = basePos.getX(i);
+            const y = basePos.getY(i);
+            const z = basePos.getZ(i);
+            const Y = this._evalAngularHarmonic(lType, mType, x / radius, y / radius, z / radius);
+            yVals[i] = Y;
+            scales[i] = lType === 0 ? 1.0 : Math.pow(Math.abs(Y), angularExp);
+        }
+
+        const buildSignGeometry = (signTarget) => {
+            const verts = [];
+            const newIndices = [];
+            const interiorMap = new Int32Array(count);
+            interiorMap.fill(-1);
+            let clampIdx = -1;
+
+            const pushVertex = (vx, vy, vz) => {
+                const idx = verts.length / 3;
+                verts.push(vx, vy, vz);
+                return idx;
+            };
+
+            const getMappedVertex = (origIdx) => {
+                const yv = yVals[origIdx];
+                if (signTarget * yv > 1e-5) {
+                    if (interiorMap[origIdx] !== -1) return interiorMap[origIdx];
+                    const s = scales[origIdx];
+                    const idx = pushVertex(
+                        basePos.getX(origIdx) * s,
+                        basePos.getY(origIdx) * s,
+                        basePos.getZ(origIdx) * s
+                    );
+                    interiorMap[origIdx] = idx;
+                    return idx;
+                }
+                if (clampIdx === -1) clampIdx = pushVertex(0, 0, 0);
+                return clampIdx;
+            };
+
+            for (let t = 0; t < baseIndex.count; t += 3) {
+                const a = baseIndex.getX(t);
+                const b = baseIndex.getX(t + 1);
+                const c = baseIndex.getX(t + 2);
+                const ya = yVals[a] * signTarget;
+                const yb = yVals[b] * signTarget;
+                const yc = yVals[c] * signTarget;
+                if (Math.max(ya, yb, yc) <= 1e-5) continue;
+
+                const na = getMappedVertex(a);
+                const nb = getMappedVertex(b);
+                const nc = getMappedVertex(c);
+                if (na === nb || nb === nc || na === nc) continue;
+                newIndices.push(na, nb, nc);
+            }
+
+            if (newIndices.length === 0) return null;
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+            g.setIndex(newIndices);
+            g.computeVertexNormals();
+            g.computeBoundingSphere();
+            return g;
+        };
+
+        const posGeom = buildSignGeometry(1);
+        const negGeom = lType === 0 ? null : buildSignGeometry(-1);
+        baseGeom.dispose();
+        return { posGeom, negGeom };
     },
 
     _buildOrbitalMeshGroup: function(n, l, mlVal, doSlice, slicePlanes, maxRadius) {
         const group = new THREE.Group();
         const colorBlue = 0x00d4ff;
         const colorRed = 0xef4444;
-        const colorGreen = 0x22c55e;
-        const opacityVal = doSlice ? 0.9 : 0.8;
         const layers = Math.max(1, n - l);
+        const m = this._normalizeSingleM(l, mlVal);
+        const angularExp = this._getAngularExponent(l);
 
         const capVertexShader = `
             varying vec3 vPosition;
@@ -115053,36 +115316,38 @@ window.OrbitalViewer = {
             varying vec3 vPosition;
             uniform int lType;
             uniform int mType;
+            uniform float angularExp;
             uniform vec3 colorPos;
             uniform vec3 colorNeg;
             uniform float maxRadius;
             uniform float rOuter[6];
             uniform float rInner[6];
             uniform int numLayers;
-            uniform bool isAllView;
             uniform int sliceAxis;
 
             void main() {
                 float x_orb, y_orb, z_orb;
                 if (sliceAxis == 0) {
-                    if (vPosition.x <= 0.0) discard;
+                    // Cut plane on z = 0, exposed face for x >= 0
+                    if (vPosition.x < 0.0) discard;
                     x_orb = vPosition.x;
                     y_orb = vPosition.y;
                     z_orb = 0.0;
                 } else {
-                    if (vPosition.x >= 0.0) discard;
+                    // Cut plane on x = 0 rotated +90deg around Y: local +x points to -z, so world z >= 0 is vPosition.x <= 0
+                    if (vPosition.x > 0.0) discard;
                     x_orb = 0.0;
                     y_orb = vPosition.y;
                     z_orb = -vPosition.x;
                 }
-                
-                float r = sqrt(x_orb*x_orb + y_orb*y_orb + z_orb*z_orb);
-                if (r > maxRadius || r < 0.0001) discard;
-                
+
+                float r = sqrt(x_orb * x_orb + y_orb * y_orb + z_orb * z_orb);
+                if (r > maxRadius || r < 0.0005) discard;
+
                 float nx = x_orb / r;
                 float ny = y_orb / r;
                 float nz = z_orb / r;
-                
+
                 float Y = 0.0;
                 if (lType == 0) {
                     Y = 1.0;
@@ -115098,64 +115363,65 @@ window.OrbitalViewer = {
                     else if (mType == -2) Y = sqrt(3.0) * nx * nz;
                 } else if (lType == 3) {
                     if (mType == 0) Y = 0.5 * ny * (5.0 * ny * ny - 3.0);
-                    else if (mType == 1) Y = sqrt(6.0)/4.0 * nx * (5.0 * ny * ny - 1.0);
-                    else if (mType == -1) Y = sqrt(6.0)/4.0 * nz * (5.0 * ny * ny - 1.0);
-                    else if (mType == 2) Y = sqrt(15.0)/2.0 * ny * (nx * nx - nz * nz);
+                    else if (mType == 1) Y = sqrt(6.0) / 4.0 * nx * (5.0 * ny * ny - 1.0);
+                    else if (mType == -1) Y = sqrt(6.0) / 4.0 * nz * (5.0 * ny * ny - 1.0);
+                    else if (mType == 2) Y = sqrt(15.0) / 2.0 * ny * (nx * nx - nz * nz);
                     else if (mType == -2) Y = sqrt(15.0) * nx * ny * nz;
-                    else if (mType == 3) Y = sqrt(10.0)/4.0 * nx * (nx * nx - 3.0 * nz * nz);
-                    else if (mType == -3) Y = sqrt(10.0)/4.0 * nz * (3.0 * nx * nx - nz * nz);
+                    else if (mType == 3) Y = sqrt(10.0) / 4.0 * nx * (nx * nx - 3.0 * nz * nz);
+                    else if (mType == -3) Y = sqrt(10.0) / 4.0 * nz * (3.0 * nx * nx - nz * nz);
                 }
-                
+
                 float absY = abs(Y);
-                float scale = lType == 0 ? 1.0 : pow(absY, 0.35);
-                if (scale < 0.001) discard;
-                
+                float scale = lType == 0 ? 1.0 : pow(absY, angularExp);
+                if (scale < 0.002) discard;
+
                 float localR = r / maxRadius;
-                float expectedR = scale;
-                float normalizedR = localR / expectedR;
-                
-                bool insideSolid = false;
-                int layerIdx = 0;
-                for (int i=0; i<6; i++) {
+                float normalizedR = localR / scale;
+
+                int layerIdx = -1;
+                float ringShade = 1.0;
+
+                for (int i = 0; i < 6; i++) {
                     if (i >= numLayers) break;
                     if (normalizedR <= rOuter[i] && normalizedR >= rInner[i]) {
-                        insideSolid = true;
                         layerIdx = i;
+                        float bandWidth = max(0.05, rOuter[i] - rInner[i]);
+                        float bandT = clamp((normalizedR - rInner[i]) / bandWidth, 0.0, 1.0);
+                        ringShade = 0.68 + 0.24 * bandT;
                         break;
                     }
                 }
-                
-                if (!insideSolid) discard;
-                
+
+                if (layerIdx < 0) discard;
+
                 vec3 cP = colorPos;
                 vec3 cN = colorNeg;
                 if (layerIdx == 1 || layerIdx == 3 || layerIdx == 5) {
                     cP = colorNeg;
                     cN = colorPos;
                 }
-                
-                vec3 baseColor = cP;
-                if (!isAllView) {
-                    if (Y < 0.0) baseColor = cN;
-                }
-                
-                gl_FragColor = vec4(baseColor * 0.75, 1.0);
+
+                vec3 baseColor = (Y < 0.0) ? cN : cP;
+                gl_FragColor = vec4(baseColor * ringShade, 1.0);
             }
         `;
 
+        // Non-overlapping radial bands with clean nodal gaps (eliminates shell Z-fighting completely)
         const R_outer = [];
         const R_inner = [];
+        const bandSpan = 1.0 / layers;
         for (let i = 0; i < layers; i++) {
-            const out_frac = 1.0 - (i * 0.95 / layers);
-            const in_frac = (i === layers - 1) ? 0.0 : (1.0 - ((i + 1) * 0.95 / layers));
+            const out_frac = 1.0 - (i * bandSpan);
+            const nodeGap = (i === layers - 1) ? 0.0 : bandSpan * 0.14;
+            const in_frac = (i === layers - 1) ? 0.0 : (out_frac - bandSpan + nodeGap);
             R_outer.push(out_frac);
             R_inner.push(in_frac);
         }
 
-        const createCapMaterial = (lType, mType, colorPosHex, colorNegHex, isAllView, axis) => {
-            const rOuterArr = [0,0,0,0,0,0];
-            const rInnerArr = [0,0,0,0,0,0];
-            for (let i=0; i<layers; i++) {
+        const createCapMaterial = (lType, mType, colorPosHex, colorNegHex, axis) => {
+            const rOuterArr = [0, 0, 0, 0, 0, 0];
+            const rInnerArr = [0, 0, 0, 0, 0, 0];
+            for (let i = 0; i < Math.min(6, layers); i++) {
                 rOuterArr[i] = R_outer[i];
                 rInnerArr[i] = R_inner[i];
             }
@@ -115165,92 +115431,141 @@ window.OrbitalViewer = {
                 uniforms: {
                     lType: { value: lType },
                     mType: { value: mType },
+                    angularExp: { value: angularExp },
                     colorPos: { value: new THREE.Color(colorPosHex) },
                     colorNeg: { value: new THREE.Color(colorNegHex) },
                     maxRadius: { value: maxRadius },
                     rOuter: { value: rOuterArr },
                     rInner: { value: rInnerArr },
-                    numLayers: { value: layers },
-                    isAllView: { value: isAllView },
+                    numLayers: { value: Math.min(6, layers) },
                     sliceAxis: { value: axis }
                 },
+                transparent: false,
+                depthWrite: true,
                 side: THREE.DoubleSide
             });
         };
 
-        const generateShell = (lType, mlType, scaleFactor, primaryColorHex, secondaryColorHex, isAllView) => {
-            const matOpts = {
-                vertexColors: true,
-                transparent: true,
-                opacity: opacityVal,
-                shininess: 90,
-                side: THREE.DoubleSide
-            };
-            if (doSlice && slicePlanes && slicePlanes.length > 0) {
-                matOpts.clippingPlanes = slicePlanes;
-                matOpts.clipShadows = true;
-            }
-            const material = new THREE.MeshPhongMaterial(matOpts);
-            const geometry = this._createOrbitalGeometry(lType, mlType, maxRadius * scaleFactor, primaryColorHex, secondaryColorHex, isAllView);
-            return new THREE.Mesh(geometry, material);
-        };
-
-        const renderSingleOrientation = (mlTarget, primaryColor, isAllView) => {
-            const subGrp = new THREE.Group();
-            for (let i = 0; i < layers; i++) {
-                const outScale = R_outer[i];
-                const inScale = R_inner[i];
-                const c1 = (i % 2 === 0) ? primaryColor : colorRed;
-                const c2 = (i % 2 === 0) ? colorRed : primaryColor;
-                
-                subGrp.add(generateShell(l, mlTarget, outScale, c1, c2, isAllView));
-                if (inScale > 0) {
-                    subGrp.add(generateShell(l, mlTarget, inScale, c1, c2, isAllView));
+        const addLobeShell = (targetGrp, geometry, lobeColorHex, isSolidLayer, opacityBack, opacityFront, orderBase) => {
+            if (!geometry) return;
+            const commonClip = doSlice && slicePlanes && slicePlanes.length > 0;
+            const applyClip = (opts) => {
+                if (commonClip) {
+                    opts.clippingPlanes = slicePlanes;
+                    opts.clipIntersection = true; // Slice ONLY the intersection (x > 0 && z > 0), keeping 270 deg intact!
+                    opts.clipShadows = true;
                 }
+                return opts;
+            };
+
+            if (isSolidLayer) {
+                const frontMat = new THREE.MeshPhongMaterial(applyClip({
+                    color: lobeColorHex,
+                    shininess: 85,
+                    transparent: false,
+                    depthWrite: true,
+                    side: THREE.FrontSide
+                }));
+                targetGrp.add(new THREE.Mesh(geometry, frontMat));
+
+                if (doSlice) {
+                    const innerColor = new THREE.Color(lobeColorHex).multiplyScalar(0.76);
+                    const backMat = new THREE.MeshPhongMaterial(applyClip({
+                        color: innerColor,
+                        shininess: 35,
+                        transparent: false,
+                        depthWrite: true,
+                        side: THREE.BackSide
+                    }));
+                    targetGrp.add(new THREE.Mesh(geometry, backMat));
+                }
+                return;
             }
-            
+
             if (doSlice) {
-                const capGeo = new THREE.PlaneGeometry(maxRadius * 2.5, maxRadius * 2.5);
-                const capMatZ = createCapMaterial(l, mlTarget, primaryColor, colorRed, isAllView, 0);
-                const capMeshZ = new THREE.Mesh(capGeo, capMatZ);
-                capMeshZ.position.z = -0.001 - ((mlTarget + l) * 0.0005);
-                subGrp.add(capMeshZ);
-                
-                const capMatX = createCapMaterial(l, mlTarget, primaryColor, colorRed, isAllView, 1);
-                const capMeshX = new THREE.Mesh(capGeo, capMatX);
-                capMeshX.rotation.y = Math.PI / 2;
-                capMeshX.position.x = -0.001 - ((mlTarget + l) * 0.0005);
-                subGrp.add(capMeshX);
+                const backMat = new THREE.MeshPhongMaterial(applyClip({
+                    color: lobeColorHex,
+                    transparent: true,
+                    opacity: opacityBack,
+                    shininess: 55,
+                    depthWrite: false,
+                    side: THREE.BackSide
+                }));
+                const backMesh = new THREE.Mesh(geometry, backMat);
+                backMesh.renderOrder = orderBase;
+                targetGrp.add(backMesh);
             }
-            return subGrp;
+
+            // Depth pre-pass on FrontSide ensures the back lobe of an outer transparent shell NEVER overdraws its front lobe
+            const depthPreMat = new THREE.MeshPhongMaterial(applyClip({
+                color: lobeColorHex,
+                colorWrite: false,
+                depthWrite: true,
+                polygonOffset: true,
+                polygonOffsetFactor: 1,
+                polygonOffsetUnits: 1,
+                side: THREE.FrontSide
+            }));
+            const depthMesh = new THREE.Mesh(geometry, depthPreMat);
+            depthMesh.renderOrder = orderBase + 1;
+            targetGrp.add(depthMesh);
+
+            const frontMat = new THREE.MeshPhongMaterial(applyClip({
+                color: lobeColorHex,
+                transparent: true,
+                opacity: opacityFront,
+                shininess: 85,
+                depthWrite: false,
+                depthFunc: THREE.LessEqualDepth,
+                side: THREE.FrontSide
+            }));
+            const frontMesh = new THREE.Mesh(geometry, frontMat);
+            frontMesh.renderOrder = orderBase + 2;
+            targetGrp.add(frontMesh);
         };
 
-        if (mlVal === 'all') {
-            if (l === 1) {
-                group.add(renderSingleOrientation(1, colorRed, true));    // px
-                group.add(renderSingleOrientation(-1, colorGreen, true)); // py
-                group.add(renderSingleOrientation(0, colorBlue, true));   // pz
-            } else if (l === 2) {
-                group.add(renderSingleOrientation(0, colorBlue, true));
-                group.add(renderSingleOrientation(1, colorRed, true));
-                group.add(renderSingleOrientation(-1, colorGreen, true));
-                group.add(renderSingleOrientation(2, 0xf59e0b, true));
-                group.add(renderSingleOrientation(-2, 0xec4899, true));
-            } else if (l === 3) {
-                group.add(renderSingleOrientation(0, colorBlue, true));
-                group.add(renderSingleOrientation(1, colorRed, true));
-                group.add(renderSingleOrientation(-1, colorGreen, true));
-                group.add(renderSingleOrientation(2, 0xf59e0b, true));
-                group.add(renderSingleOrientation(-2, 0xec4899, true));
-                group.add(renderSingleOrientation(3, 0x06b6d4, true));
-                group.add(renderSingleOrientation(-3, 0x8b5cf6, true));
-            } else {
-                group.add(renderSingleOrientation(0, colorBlue, true));
+        const addLayerMeshPair = (radiusFrac, isSolid, cPos, cNeg, opacityBack, opacityFront, orderBase) => {
+            const { posGeom, negGeom } = this._createOrbitalLobeGeometries(l, m, maxRadius * radiusFrac);
+            addLobeShell(group, posGeom, cPos, isSolid, opacityBack, opacityFront, orderBase);
+            addLobeShell(group, negGeom, cNeg, isSolid, opacityBack, opacityFront, orderBase + 4);
+        };
+
+        // Render innermost layer first -> outermost layer last for clean depth & transparency stacking
+        for (let i = layers - 1; i >= 0; i--) {
+            const outScale = R_outer[i];
+            const inScale = R_inner[i];
+            const c1 = (i % 2 === 0) ? colorBlue : colorRed;
+            const c2 = (i % 2 === 0) ? colorRed : colorBlue;
+            const isInnermost = (i === layers - 1);
+            const orderBase = (layers - i) * 12;
+
+            const alphaFront = (layers === 1) ? 1.0 : (doSlice ? 0.84 : Math.max(0.42, 0.72 - (layers - 1 - i) * 0.14));
+            const alphaBack = alphaFront * 0.62;
+            addLayerMeshPair(outScale, isInnermost, c1, c2, alphaBack, alphaFront, orderBase);
+
+            // Inner radial node wall is only visible when sliced open
+            if (doSlice && inScale > 0.01) {
+                addLayerMeshPair(inScale, isInnermost, c1, c2, alphaBack * 0.85, alphaFront * 0.9, orderBase - 8);
             }
-        } else {
-            const m = parseInt(mlVal) || 0;
-            group.add(renderSingleOrientation(m, colorBlue, false));
         }
+
+        if (doSlice) {
+            const capGeo = new THREE.PlaneGeometry(maxRadius * 2.5, maxRadius * 2.5);
+
+            // Cut wall 1: z = 0, x >= 0
+            const capMatZ = createCapMaterial(l, m, colorBlue, colorRed, 0);
+            const capMeshZ = new THREE.Mesh(capGeo, capMatZ);
+            capMeshZ.position.set(0, 0, 0);
+            group.add(capMeshZ);
+
+            // Cut wall 2: x = 0, z >= 0
+            const capMatX = createCapMaterial(l, m, colorBlue, colorRed, 1);
+            const capMeshX = new THREE.Mesh(capGeo, capMatX);
+            capMeshX.rotation.y = Math.PI / 2;
+            capMeshX.position.set(0, 0, 0);
+            group.add(capMeshX);
+        }
+
         return group;
     },
 
@@ -115259,8 +115574,10 @@ window.OrbitalViewer = {
 
         const n = nParam !== undefined ? parseInt(nParam) : (this.currentN || 2);
         const l = lParam !== undefined ? parseInt(lParam) : (this.currentL !== undefined ? this.currentL : 1);
-        let mlStr = subset !== undefined ? subset.toString() : (this.currentMl !== undefined ? this.currentMl.toString() : 'all');
-        
+        const rawSub = subset !== undefined ? subset : this.currentMl;
+        const mVal = this._normalizeSingleM(l, rawSub);
+        const mlStr = mVal.toString();
+
         this.currentN = n;
         this.currentL = l;
         this.currentMl = mlStr;
@@ -115271,7 +115588,7 @@ window.OrbitalViewer = {
 
         const orbitalKey = `${Z}_${n}_${l}_${mlStr}_${doSlice}`;
         if (!force && this._renderedOrbitalKey === orbitalKey && this.currentOrbitalGroup) {
-            return; // Fast path: Exact orbital geometry already active!
+            return;
         }
         this._renderedOrbitalKey = orbitalKey;
 
@@ -115292,8 +115609,8 @@ window.OrbitalViewer = {
         }
 
         let specificBindingEnergy = 0;
-        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0) 
-                   ? this.currentElementData.ionizationEnergies[0] / 96.485 : 13.6; 
+        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0)
+                   ? this.currentElementData.ionizationEnergies[0] / 96.485 : 13.6;
         const e1 = 13.6 * Math.pow(Math.max(1, Z - 1), 2);
 
         if (outerN <= 1) specificBindingEnergy = ie;
@@ -115303,7 +115620,7 @@ window.OrbitalViewer = {
             const kE = Math.log(ie / e1) / (outerN - 1);
             specificBindingEnergy = e1 * Math.exp(kE * (n - 1));
         }
-        
+
         this.updateInfoOverlay(n, l, mlStr, specificRadius, specificBindingEnergy);
 
         if (this.currentOrbitalGroup) {
@@ -115319,28 +115636,20 @@ window.OrbitalViewer = {
         }
 
         const clippingPlanes = doSlice ? [this.slicePlane1, this.slicePlane2] : [];
-        const layers = Math.max(1, n - l);
-        
-        const sliceLabel = document.getElementById('slice-orbital') ? document.getElementById('slice-orbital').parentElement : null;
+
+        // Always keep Slice View control accessible for single orbitals
+        const sliceLabel = sliceToggle ? sliceToggle.parentElement : null;
         if (sliceLabel) {
-            if (layers <= 1 || mlStr === 'all') {
-                sliceLabel.style.display = 'none';
-                if (doSlice && document.getElementById('slice-orbital')) {
-                    document.getElementById('slice-orbital').checked = false;
-                    clippingPlanes.length = 0;
-                }
-            } else {
-                sliceLabel.style.display = 'flex';
-            }
+            sliceLabel.style.display = 'flex';
         }
 
         const maxRadius = this.currentElementRadius / 100.0;
-        this.currentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mlStr, doSlice, clippingPlanes, maxRadius);
+        this.currentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mVal, doSlice, clippingPlanes, maxRadius);
         this.scene.add(this.currentOrbitalGroup);
     },
 
     // =========================================================================
-    // DEDICATED 3D ORBITAL VISUALIZER MODAL
+    // DEDICATED 3D ORBITAL VISUALIZER MODAL (Single Orientation View)
     // =========================================================================
     initModal: function() {
         const container = document.getElementById('ovm-canvas-container');
@@ -115351,7 +115660,7 @@ window.OrbitalViewer = {
         let width = container.clientWidth || 400;
         let height = container.clientHeight || 280;
 
-        this.modalCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        this.modalCamera = new THREE.PerspectiveCamera(45, width / height, 0.05, 1000);
         this.modalCamera.position.set(0, 2, 8);
         this.modalCamera.lookAt(0, 0, 0);
 
@@ -115382,15 +115691,18 @@ window.OrbitalViewer = {
             this.modalControls.autoRotate = true;
             this.modalControls.autoRotateSpeed = 2.0;
             this.modalControls.enableZoom = true;
+            this.modalControls.minDistance = 1.6;
+            this.modalControls.maxDistance = 24;
         }
 
+        // With clipIntersection: true, only the single front-right quadrant (x > 0 && z > 0) is sliced out
         this.modalSlicePlane1 = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
         this.modalSlicePlane2 = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
         const subshellSelect = document.getElementById('ovm-subshell-select');
         if (subshellSelect) {
             const allSubshells = [
-                '1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p', 
+                '1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p',
                 '5s', '4d', '5p', '6s', '4f', '5d', '6p', '7s', '5f', '6d', '7p'
             ];
             subshellSelect.innerHTML = allSubshells.map(s => `<option value="${s}">${s}</option>`).join('');
@@ -115399,8 +115711,9 @@ window.OrbitalViewer = {
                 const n = parseInt(val[0]);
                 const lChar = val[1];
                 const l = lChar === 's' ? 0 : (lChar === 'p' ? 1 : (lChar === 'd' ? 2 : 3));
-                this.updateModalOrientationOptions(l, 'all');
-                this.drawModalOrbital(n, l, 'all');
+                const defaultM = this._getDefaultM(l);
+                this.updateModalOrientationOptions(l, defaultM);
+                this.drawModalOrbital(n, l, defaultM);
             });
         }
 
@@ -115436,23 +115749,22 @@ window.OrbitalViewer = {
         window.addEventListener('resize', () => this.resizeModal());
     },
 
-    updateModalOrientationOptions: function(l, selectedM = 'all') {
+    updateModalOrientationOptions: function(l, selectedM) {
         const orientationSelect = document.getElementById('ovm-orientation-select');
         if (!orientationSelect) return;
 
+        const chosenM = this._normalizeSingleM(l, selectedM).toString();
         let options = [];
         if (l === 0) {
-            options = [{ val: 'all', label: 'Spherical (m = 0)' }];
+            options = [{ val: '0', label: 'Spherical (m = 0)' }];
         } else if (l === 1) {
             options = [
-                { val: 'all', label: 'All (Px, Py, Pz)' },
                 { val: '1', label: 'Px (m = +1)' },
                 { val: '0', label: 'Py (m = 0)' },
                 { val: '-1', label: 'Pz (m = -1)' }
             ];
         } else if (l === 2) {
             options = [
-                { val: 'all', label: 'All (5 orientations)' },
                 { val: '0', label: 'dz² (m = 0)' },
                 { val: '1', label: 'dxz (m = +1)' },
                 { val: '-1', label: 'dyz (m = -1)' },
@@ -115461,7 +115773,6 @@ window.OrbitalViewer = {
             ];
         } else if (l === 3) {
             options = [
-                { val: 'all', label: 'All (7 orientations)' },
                 { val: '0', label: 'fz³ (m = 0)' },
                 { val: '1', label: 'fxz² (m = +1)' },
                 { val: '-1', label: 'fyz² (m = -1)' },
@@ -115472,8 +115783,8 @@ window.OrbitalViewer = {
             ];
         }
 
-        orientationSelect.innerHTML = options.map(o => 
-            `<option value="${o.val}" ${String(o.val) === String(selectedM) ? 'selected' : ''}>${o.label}</option>`
+        orientationSelect.innerHTML = options.map(o =>
+            `<option value="${o.val}" ${String(o.val) === chosenM ? 'selected' : ''}>${o.label}</option>`
         ).join('');
     },
 
@@ -115483,7 +115794,7 @@ window.OrbitalViewer = {
 
         const n = nParam !== undefined ? parseInt(nParam) : (this.currentN || 2);
         const l = lParam !== undefined ? parseInt(lParam) : (this.currentL !== undefined ? this.currentL : 1);
-        const m = mParam !== undefined ? mParam.toString() : 'all';
+        const m = this._normalizeSingleM(l, mParam !== undefined ? mParam : this.currentMl);
 
         if (window.PeriodicaNativeSlider && window.PeriodicaNativeSlider.setVisibility) {
             window.PeriodicaNativeSlider.setVisibility(false);
@@ -115548,7 +115859,8 @@ window.OrbitalViewer = {
 
         const n = parseInt(nParam);
         const l = parseInt(lParam);
-        const mlStr = mlParam !== undefined ? mlParam.toString() : 'all';
+        const mVal = this._normalizeSingleM(l, mlParam);
+        const mlStr = mVal.toString();
 
         this.modalCurrentN = n;
         this.modalCurrentL = l;
@@ -115558,16 +115870,14 @@ window.OrbitalViewer = {
 
         const badge = document.getElementById('ovm-orientation-badge');
         if (badge) {
-            let orientLabel = '';
-            if (mlStr === 'all') {
-                orientLabel = `${n}${lChar} (All orientations)`;
+            if (l === 0) {
+                badge.innerHTML = `${n}s (m = 0)`;
             } else if (l === 1) {
                 const pAxis = mlStr === '1' ? 'x' : (mlStr === '0' ? 'y' : 'z');
                 badge.innerHTML = `${n}p<sub>${pAxis}</sub> (m = ${mlStr})`;
             } else {
                 badge.innerHTML = `${n}${lChar} (m = ${mlStr})`;
             }
-            if (orientLabel) badge.innerHTML = orientLabel;
         }
 
         const quantumText = document.getElementById('ovm-quantum-text');
@@ -115596,7 +115906,7 @@ window.OrbitalViewer = {
         if (radText) radText.textContent = `~${parseFloat(specificRadius.toFixed(1))} pm`;
 
         let specificBindingEnergy = 0;
-        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0) 
+        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0)
                    ? this.currentElementData.ionizationEnergies[0] / 96.485 : 13.6;
         const e1 = 13.6 * Math.pow(Math.max(1, Z - 1), 2);
 
@@ -115616,19 +115926,14 @@ window.OrbitalViewer = {
             const match = cfg.match(new RegExp(`${n}${lChar}(\\d+)`));
             const count = match ? parseInt(match[1]) : 0;
             const numOrbs = 2 * l + 1;
-            
-            if (mlStr === 'all') {
-                occText.textContent = `${count} e⁻ in ${n}${lChar}`;
-            } else {
-                const mIndex = parseInt(mlStr) + l;
-                let orbElectrons = 0;
-                if (count > mIndex) orbElectrons = 1;
-                if (count > numOrbs + mIndex) orbElectrons = 2;
-                
-                if (orbElectrons === 2) occText.innerHTML = '<span style="color:#00ffff; font-weight:800;">Paired (↿⇂)</span>';
-                else if (orbElectrons === 1) occText.innerHTML = '<span style="color:#22c55e; font-weight:800;">Single (↿)</span>';
-                else occText.innerHTML = '<span style="color:#94a3b8;">Empty (0 e⁻)</span>';
-            }
+            const mIndex = mVal + l;
+            let orbElectrons = 0;
+            if (count > mIndex) orbElectrons = 1;
+            if (count > numOrbs + mIndex) orbElectrons = 2;
+
+            if (orbElectrons === 2) occText.innerHTML = '<span style="color:#00ffff; font-weight:800;">Paired (↿⇂)</span>';
+            else if (orbElectrons === 1) occText.innerHTML = '<span style="color:#22c55e; font-weight:800;">Single (↿)</span>';
+            else occText.innerHTML = '<span style="color:#94a3b8;">Empty (0 e⁻)</span>';
         }
 
         if (this.modalCurrentOrbitalGroup) {
@@ -115648,7 +115953,10 @@ window.OrbitalViewer = {
         const clippingPlanes = doSlice ? [this.modalSlicePlane1, this.modalSlicePlane2] : [];
 
         const maxRadius = this.currentElementRadius / 100.0;
-        this.modalCurrentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mlStr, doSlice, clippingPlanes, maxRadius);
+        if (this.modalControls) {
+            this.modalControls.minDistance = Math.max(1.2, maxRadius * 1.35);
+        }
+        this.modalCurrentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mVal, doSlice, clippingPlanes, maxRadius);
         this.modalScene.add(this.modalCurrentOrbitalGroup);
     },
 
@@ -115693,7 +116001,7 @@ window.OrbitalViewer = {
         if (!this.isRunning) return;
         if (!this.boundAnimate) this.boundAnimate = this.animate.bind(this);
         this.animationId = requestAnimationFrame(this.boundAnimate);
-        
+
         if (this.controls) this.controls.update();
         if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
     },
@@ -115718,7 +116026,7 @@ window.OrbitalViewer = {
         if (!this.isModalRunning) return;
         if (!this.boundAnimateModal) this.boundAnimateModal = this.animateModal.bind(this);
         this.modalAnimationId = requestAnimationFrame(this.boundAnimateModal);
-        
+
         if (this.modalControls) this.modalControls.update();
         if (this.modalRenderer && this.modalScene && this.modalCamera) {
             this.modalRenderer.render(this.modalScene, this.modalCamera);
@@ -124090,7 +124398,38 @@ window.OrbitalViewer = {
 (function () {
     'use strict';
 
-    const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.periodica.app&hl=en_IN';
+    const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.periodica.app';
+    const REDIRECT_SESSION_KEY = 'periodica_android_play_redirected';
+
+    // Track initial Play Store redirect per browser session so pressing Back returns cleanly to the web view
+    function hasRedirectedThisSession() {
+        try {
+            if (window.sessionStorage && window.sessionStorage.getItem(REDIRECT_SESSION_KEY) === '1') {
+                return true;
+            }
+        } catch (e) {}
+        return window.name === REDIRECT_SESSION_KEY;
+    }
+
+    function markRedirectedThisSession() {
+        try {
+            if (window.sessionStorage) {
+                window.sessionStorage.setItem(REDIRECT_SESSION_KEY, '1');
+            }
+        } catch (e) {}
+        try {
+            window.name = REDIRECT_SESSION_KEY;
+        } catch (e) {}
+    }
+
+    function isNoRedirectOverride() {
+        try {
+            const params = new URLSearchParams(window.location.search || '');
+            return params.get('no_redirect') === '1';
+        } catch (e) {
+            return false;
+        }
+    }
 
     // Tailored messaging for each module
     const ANDROID_FEATURE_MAP = {
@@ -124150,6 +124489,13 @@ window.OrbitalViewer = {
             badge: 'CHALLENGES',
             desc: 'Test your chemistry knowledge with adaptive question banks, timed challenges, high scores, and mastery badges.'
         },
+        'property_view': {
+            title: 'Unlock All 18 Periodic Table Views',
+            subtitle: 'Exclusive to Periodica 3D Android App',
+            icon: '🌈',
+            badge: 'HEATMAPS & VIEWS',
+            desc: 'Visualize State of Matter, Electronegativity, Atomic Radius, Ionization Energy, Melting/Boiling Point, Density, Discovery Timeline, Orbital Blocks, and 32-column layout in the Periodica 3D Android app.'
+        },
         'general': {
             title: 'Download Periodica 3D for Android',
             subtitle: 'The Complete 3D Chemistry & Physics Suite',
@@ -124158,6 +124504,13 @@ window.OrbitalViewer = {
             desc: 'Get the full offline experience with 3D Orbitals, Nuclear Sim Lab, 3D Molecules, Reactions Balancer, and all 118 elements on Google Play.'
         }
     };
+
+    const PROPERTY_VIEW_KEYS = new Set([
+        'state', 'atomicMass', 'energyLevels', 'electronegativity',
+        'meltingPoint', 'boilingPoint', 'electronAffinity', 'ionizationEnergy',
+        'atomicRadius', 'hardness', 'modulus', 'density', 'conductivity',
+        'heat', 'abundance', 'block', 'discoveryYear', 'view_switch', '32col'
+    ]);
 
     // Open Play Store directly
     function openPlayStore(source = 'general') {
@@ -124334,6 +124687,69 @@ window.OrbitalViewer = {
                 cursor: pointer;
                 padding: 6px;
             }
+            body.is-android-web {
+                padding-top: 38px !important;
+                box-sizing: border-box !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+            }
+            body.is-android-web .app-container {
+                flex: 1 1 auto !important;
+                height: auto !important;
+                max-height: 100% !important;
+            }
+            body.is-android-web .mobile-left-nav {
+                top: calc(max(8px, env(safe-area-inset-top, 0px)) + 40px) !important;
+                max-height: calc(100dvh - 50px) !important;
+            }
+            .android-nudge-toast {
+                position: fixed;
+                bottom: 14px;
+                left: 50%;
+                transform: translate(-50%, 120px);
+                opacity: 0;
+                pointer-events: none;
+                z-index: 99990;
+                background: rgba(15, 23, 42, 0.96);
+                border: 1px solid rgba(0, 212, 255, 0.55);
+                border-radius: 28px;
+                padding: 6px 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 16px rgba(0, 212, 255, 0.25);
+                color: #f8fafc;
+                font-size: 0.74rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: transform 0.28s ease, opacity 0.28s ease;
+                font-family: var(--font-ui, sans-serif);
+            }
+            .android-nudge-toast.visible {
+                transform: translate(-50%, 0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .android-nudge-toast .nudge-logo-wrap {
+                display: flex;
+                align-items: center;
+                flex-shrink: 0;
+            }
+            .android-nudge-toast .nudge-cta {
+                background: linear-gradient(135deg, #00d4ff, #0284c7);
+                color: #040914;
+                font-weight: 800;
+                font-size: 0.68rem;
+                padding: 3px 9px;
+                border-radius: 12px;
+                flex-shrink: 0;
+            }
+            .android-prop-lock {
+                font-size: 0.65rem;
+                opacity: 0.75;
+                margin-left: 3px;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -124413,7 +124829,10 @@ window.OrbitalViewer = {
         const modal = ensureAndroidModal();
         if (!modal) return;
 
-        const feat = ANDROID_FEATURE_MAP[featureKey] || ANDROID_FEATURE_MAP['general'];
+        const mappedKey = ANDROID_FEATURE_MAP[featureKey]
+            ? featureKey
+            : (PROPERTY_VIEW_KEYS.has(featureKey) ? 'property_view' : 'general');
+        const feat = ANDROID_FEATURE_MAP[mappedKey] || ANDROID_FEATURE_MAP['general'];
 
         const titleEl = document.getElementById('android-modal-feature-title');
         const iconEl = document.getElementById('android-modal-feature-icon');
@@ -124488,6 +124907,51 @@ window.OrbitalViewer = {
         }, 5500);
     }
 
+    // Enforce Property Interface + Category View only on Android Web
+    function enforceAndroidMainAndCategory() {
+        if (!window.isAndroidWeb) return;
+
+        if (typeof window.switchView === 'function') {
+            const currentV = window.currentView || 'main';
+            if (currentV !== 'main' && currentV !== 'properties') {
+                window.switchView('main', false, false);
+            }
+        }
+
+        if (typeof window.currentProperty !== 'undefined' && window.currentProperty !== 'category') {
+            if (typeof window.setTableProperty === 'function') {
+                window.setTableProperty('category');
+            }
+        }
+    }
+
+    // Automatically redirect Android browser visitors to Google Play on initial open.
+    // Because we track the redirect in sessionStorage (with window.name fallback) and use
+    // location.href after load, if the user presses Back from Play Store they return to the
+    // Property Tab & Category View without getting caught in a redirect loop.
+    function triggerInitialPlayStoreRedirect() {
+        if (!window.isAndroidWeb) return;
+        if (window.Platform?.isNative || window.Capacitor?.isNativePlatform?.() || window.Platform?.isIOS) return;
+        if (hasRedirectedThisSession()) return;
+        if (isNoRedirectOverride()) return;
+
+        markRedirectedThisSession();
+        if (typeof window.trackEvent === 'function') {
+            window.trackEvent('play_store_auto_redirect', { url: PLAY_STORE_URL });
+        }
+
+        // Preserve the website's committed history entry so pressing Back from Play Store returns cleanly
+        try {
+            if (window.history && typeof window.history.pushState === 'function') {
+                window.history.pushState({ periodicaAndroidGate: true }, '', window.location.href);
+            }
+        } catch (e) {}
+
+        window.location.href = PLAY_STORE_URL;
+    }
+
+    let _gateInitialized = false;
+
     // Initialize the Android Web Gate
     function initAndroidWebGate() {
         if (!window.isAndroidWeb) return;
@@ -124525,15 +124989,26 @@ window.OrbitalViewer = {
             });
         });
 
-        // 3. Ensure we start strictly on 'main' (Property Interface)
-        if (typeof window.switchView === 'function') {
-            const currentV = window.currentView || 'main';
-            if (currentV !== 'main' && currentV !== 'properties') {
-                window.switchView('main', false, false);
+        // Mark non-category property items as locked in Android Web
+        document.querySelectorAll('#view-main .prop-item:not([data-prop="category"])').forEach(item => {
+            item.classList.add('android-locked-prop');
+            const lbl = item.querySelector('.prop-label');
+            if (lbl && !lbl.querySelector('.android-prop-lock')) {
+                const lockSpan = document.createElement('span');
+                lockSpan.className = 'android-prop-lock';
+                lockSpan.textContent = '🔒';
+                lockSpan.title = 'Unlock in Periodica 3D Android App';
+                lbl.appendChild(lockSpan);
             }
-        }
+        });
 
-        // 4. Subtle periodic reminder nudge
+        // 3. Ensure we start strictly on 'main' (Property Interface) and 'category' view
+        enforceAndroidMainAndCategory();
+
+        if (_gateInitialized) return;
+        _gateInitialized = true;
+
+        // 4. Subtle periodic reminder nudge (after user returns or stays on web)
         setTimeout(() => {
             showAndroidReminderToast('⚡ Unlock 3D Quantum Orbitals & Sim Lab!', 'GET APP');
         }, 9000);
@@ -124544,10 +125019,32 @@ window.OrbitalViewer = {
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAndroidWebGate);
+        document.addEventListener('DOMContentLoaded', () => {
+            initAndroidWebGate();
+            setTimeout(triggerInitialPlayStoreRedirect, 120);
+        });
     } else {
         initAndroidWebGate();
+        setTimeout(triggerInitialPlayStoreRedirect, 120);
     }
+
+    // Handle Back navigation / BFCache restore or returning from Play Store app
+    window.addEventListener('pageshow', () => {
+        if (!window.isAndroidWeb) return;
+        initAndroidWebGate();
+        enforceAndroidMainAndCategory();
+        if (window.PeriodicCanvasGrid && typeof window.PeriodicCanvasGrid.render === 'function') {
+            window.PeriodicCanvasGrid.render();
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!window.isAndroidWeb || document.visibilityState !== 'visible') return;
+        enforceAndroidMainAndCategory();
+        if (window.PeriodicCanvasGrid && typeof window.PeriodicCanvasGrid.render === 'function') {
+            window.PeriodicCanvasGrid.render();
+        }
+    });
 
 })();
 
@@ -125010,45 +125507,163 @@ window.OrbitalViewer = {
 
         <div class="logo" style="display: flex; align-items: center; gap: 10px;">
 
-            <svg class="site-logo-icon" width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5)); flex-shrink: 0;">
+            <svg class="site-logo-icon" width="34" height="34" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.45)); flex-shrink: 0;">
+  <defs>
+    <clipPath id="site_tileClip">
+      <rect x="24" y="24" width="464" height="464" rx="106"/>
+    </clipPath>
+    <radialGradient id="site_bgAtmosphere" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#133357"/>
+      <stop offset="38%" stop-color="#0b182e"/>
+      <stop offset="76%" stop-color="#050b18"/>
+      <stop offset="100%" stop-color="#02050c"/>
+    </radialGradient>
+    <linearGradient id="site_rimGrad" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="40%" stop-color="#00d4ff"/>
+      <stop offset="75%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="site_glassSheen" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    
+    <radialGradient id="site_coreAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.28"/>
+      <stop offset="48%" stop-color="#2563eb" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+    </radialGradient>
 
-                <rect x="4" y="4" width="92" height="92" rx="18" fill="#0a1426" stroke="url(#carbonBrandGrad)" stroke-width="5"/>
+    <linearGradient id="site_pFrontGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
 
-                <rect x="7" y="7" width="86" height="86" rx="15" fill="none" stroke="rgba(0, 240, 255, 0.2)" stroke-width="1"/>
+    <linearGradient id="site_pDepthGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
 
-                <text x="16" y="26" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="14" fill="#00f0ff">6</text>
+    <linearGradient id="site_accentCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="50%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
 
-                <text x="84" y="26" font-family="'Segoe UI', system-ui, sans-serif" font-weight="800" font-size="10" fill="#10b981" text-anchor="end">12.011</text>
+    <linearGradient id="site_orbitSweep1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.10"/>
+      <stop offset="35%" stop-color="#00f0ff" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="site_orbitSweep2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.58"/>
+      <stop offset="45%" stop-color="#00e5ff" stop-opacity="0.20"/>
+      <stop offset="80%" stop-color="#7dd3fc" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.10"/>
+    </linearGradient>
 
-                <text x="50" y="52" dominant-baseline="central" font-family="'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="52" fill="url(#symBrandGrad)" text-anchor="middle">C</text>
+    <filter id="site_monogramShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000814" flood-opacity="0.75"/>
+      <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#00d4ff" flood-opacity="0.28"/>
+    </filter>
 
-                <text x="50" y="84" font-family="'Segoe UI', system-ui, sans-serif" font-weight="800" font-size="9" fill="#f8fafc" text-anchor="middle" letter-spacing="1.5">CARBON</text>
+    <filter id="site_electronGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
 
-                <defs>
+  </defs>
 
-                    <linearGradient id="carbonBrandGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+  <g clip-path="url(#site_tileClip)">
+    <rect x="24" y="24" width="464" height="464" fill="url(#site_bgAtmosphere)"/>
+    <path d="M 24 24 L 380 24 C 260 150 140 240 24 310 Z" fill="url(#site_glassSheen)"/>
+    
+    <circle cx="256" cy="258" r="192" fill="url(#site_coreAura)"/>
 
-                        <stop stop-color="#00f0ff"/>
+    <!-- Precision Scientific Reticle Circles (within circular safe zone) -->
+    <circle cx="256" cy="260" r="160" fill="none" stroke="rgba(125, 211, 252, 0.14)" stroke-width="1.6" stroke-dasharray="6 8"/>
+    <circle cx="256" cy="260" r="112" fill="none" stroke="rgba(125, 211, 252, 0.08)" stroke-width="1"/>
 
-                        <stop offset="0.5" stop-color="#38bdf8"/>
+    <!-- Quantum Orbital Paths -->
+    <g transform="translate(256, 266)">
+      <ellipse cx="0" cy="0" rx="174" ry="56" fill="none" stroke="url(#site_orbitSweep1)" stroke-width="3.6" transform="rotate(-30)"/>
+      <ellipse cx="0" cy="0" rx="174" ry="56" fill="none" stroke="url(#site_orbitSweep2)" stroke-width="3.6" transform="rotate(30)"/>
+      <g transform="rotate(-30)">
+        <circle cx="-140" cy="-33" r="7.5" fill="#00f0ff" filter="url(#site_electronGlow)"/>
+        <circle cx="-140" cy="-33" r="3" fill="#ffffff"/>
+      </g>
+      <g transform="rotate(30)">
+        <circle cx="150" cy="27" r="7" fill="#38bdf8" filter="url(#site_electronGlow)"/>
+        <circle cx="150" cy="27" r="2.8" fill="#ffffff"/>
+      </g>
+    </g>
 
-                        <stop offset="100" stop-color="#00d4ff"/>
+    <!-- Prominent, Crisp "3D" Badge Positioned Safely Inside Circular Cutout with Clear Separation from P -->
+    <g filter="url(#site_electronGlow)">
+      <text x="106" y="130" font-family="'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-weight="900" font-size="45" fill="url(#site_accentCyanGrad)" letter-spacing="1.5">3D</text>
+    </g>
 
-                    </linearGradient>
+    <!-- Sleek Refined Geometric P (34px stem, balanced counter) + Unified Single-Color Subscript x -->
+    <g transform="translate(8, 12)" filter="url(#site_monogramShadow)">
+      <!-- Subtle 3D Depth Extrusion for P -->
+      <path fill="url(#site_pDepthGrad)" fill-rule="evenodd" transform="translate(5, 7)" d="
+        M 156 374
+        L 156 154
+        Q 156 146 164 146
+        L 252 146
+        A 71 71 0 0 1 252 288
+        L 190 288
+        L 190 366
+        Q 190 374 182 374
+        Z
+        M 190 179
+        L 249 179
+        A 38 38 0 0 1 249 255
+        L 190 255
+        Z
+      "/>
 
-                    <linearGradient id="symBrandGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <!-- Crisp Sleek Front Face of P -->
+      <path fill="url(#site_pFrontGrad)" fill-rule="evenodd" d="
+        M 156 374
+        L 156 154
+        Q 156 146 164 146
+        L 252 146
+        A 71 71 0 0 1 252 288
+        L 190 288
+        L 190 366
+        Q 190 374 182 374
+        Z
+        M 190 179
+        L 249 179
+        A 38 38 0 0 1 249 255
+        L 190 255
+        Z
+      "/>
 
-                        <stop stop-color="#ffffff"/>
+      <!-- Subtle Top-Left Specular Highlight on P -->
+      <path fill="none" stroke="rgba(255, 255, 255, 0.78)" stroke-width="2" d="
+        M 157.5 368 L 157.5 154 Q 157.5 147.5 164 147.5 L 252 147.5 A 69.5 69.5 0 0 1 316 189
+      "/>
 
-                        <stop offset="0.7" stop-color="#f0f9ff"/>
+      <!-- Unified Single-Color Subscript "x" at Base of P -->
+      <path d="M 272 312 L 344 384 M 344 312 L 272 384"
+            stroke="url(#site_accentCyanGrad)" stroke-width="21" stroke-linecap="round" fill="none"/>
+    </g>
 
-                        <stop offset="1" stop-color="#bae6fd"/>
+  </g>
 
-                    </linearGradient>
+  <rect x="26" y="26" width="460" height="460" rx="104" fill="none" stroke="url(#site_rimGrad)" stroke-width="6"/>
+  <rect x="31" y="31" width="450" height="450" rx="99" fill="none" stroke="rgba(255, 255, 255, 0.14)" stroke-width="1.5"/>
+</svg>
 
-                </defs>
-
-            </svg>
 
             <span style="font-weight: 800; font-family: var(--font-ui); font-size: 1.25rem; background: linear-gradient(135deg, #ffffff 0%, #00d4ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">PeriodicaX</span>
 

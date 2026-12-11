@@ -464,8 +464,15 @@ window.PeriodicCanvasGrid = (function() {
                 min-height: 0 !important;
             }
             .in-grid-legend .metalloids-items {
+                flex: 1 !important;
+                display: flex !important;
                 flex-direction: column !important;
+                gap: 1.5px !important;
                 min-height: 0 !important;
+            }
+            .in-grid-legend .metalloids-items .legend-item {
+                flex: 1 !important;
+                width: 100% !important;
             }
             .in-grid-legend .legend-col-nonmetals {
                 flex: 2.35 !important;
@@ -1176,13 +1183,20 @@ window.PeriodicCanvasGrid = (function() {
             }
 
             // Discovery Year Timeline Filter
-            if (activeProp === 'discoveryYear' && typeof window.currentTimelineYear !== 'undefined') {
+            const timelineY = (typeof window.currentTimelineYear !== 'undefined')
+                ? window.currentTimelineYear
+                : (typeof currentTimelineYear !== 'undefined' ? currentTimelineYear : 2026);
+            const isDiscoveryTimeline = (activeProp === 'discoveryYear');
+            let isUndiscovered = false;
+            if (isDiscoveryTimeline) {
                 const disc = el.discoveryYear;
                 const dYear = disc === 'Ancient' ? -10000 : Number(disc);
-                if (!isNaN(dYear) && dYear > window.currentTimelineYear) {
+                if (isNaN(dYear) || dYear > timelineY) {
+                    isUndiscovered = true;
                     isHighlighted = false;
                 }
             }
+            const isDimmedByFilter = isUndiscovered || (!!activeHighlight && !isHighlighted);
 
             const stateColor = STATE_COLORS[stateCode] || '#ffffff';
             const isSelected = (selZ === i);
@@ -1192,13 +1206,13 @@ window.PeriodicCanvasGrid = (function() {
 
             // Dynamic opacity based on highlighting and selection
             let baseAlpha, borderAlpha;
-            if (activeHighlight || (activeProp === 'discoveryYear' && typeof window.currentTimelineYear !== 'undefined')) {
-                if (isHighlighted) {
-                    baseAlpha = isSelected ? 0.98 : (isHovered ? 0.95 : 0.88);
+            if (activeHighlight || isDiscoveryTimeline) {
+                if (!isDimmedByFilter) {
+                    baseAlpha = isSelected ? 0.98 : (isHovered ? 0.95 : 0.90);
                     borderAlpha = 1.0;
                 } else {
                     baseAlpha = 0.08;
-                    borderAlpha = 0.15;
+                    borderAlpha = 0.20;
                 }
             } else {
                 baseAlpha = isSelected ? 0.98 : (isHovered ? 0.95 : 0.90);
@@ -1211,7 +1225,12 @@ window.PeriodicCanvasGrid = (function() {
             ctx.roundRect(x, y, w, h, cornerRadius);
 
             let cardGrad;
-            if (activeHighlight && !isHighlighted) {
+            if (isUndiscovered) {
+                // Dark background card for undiscovered elements until slider reaches their discovery year
+                cardGrad = ctx.createLinearGradient(x, y, x, y + h);
+                cardGrad.addColorStop(0, isSelected ? '#172033' : '#0f172a');
+                cardGrad.addColorStop(1, isSelected ? '#0b1120' : '#060a12');
+            } else if (activeHighlight && !isHighlighted) {
                 // Dimmed element card
                 cardGrad = ctx.createLinearGradient(x, y, x, y + h);
                 cardGrad.addColorStop(0, hexToRgba(cardHex, 0.08));
@@ -1227,8 +1246,8 @@ window.PeriodicCanvasGrid = (function() {
             ctx.fillStyle = cardGrad;
             ctx.fill();
 
-            // 2.5D Tactile Depth: Specular top highlight bevel line
-            if (!activeHighlight || isHighlighted) {
+            // 2.5D Tactile Depth: Specular top highlight bevel line (only on illuminated / discovered cards)
+            if (!isDimmedByFilter) {
                 ctx.fillStyle = isSelected ? 'rgba(255, 255, 255, 0.75)' : (isHovered ? 'rgba(255, 255, 255, 0.55)' : 'rgba(255, 255, 255, 0.35)');
                 ctx.fillRect(x + 1, y + 1, w - 2, 1.2);
 
@@ -1248,10 +1267,12 @@ window.PeriodicCanvasGrid = (function() {
                 ? '#00f0ff' 
                 : (isHovered 
                     ? 'rgba(255, 255, 255, 0.95)' 
-                    : (isStateSolid 
-                        ? 'rgba(255, 255, 255, 0.95)' 
-                        : hexToRgba(cardHex, borderAlpha)));
-            ctx.lineWidth = isSelected ? 2.5 : (isHovered ? 2.0 : (activeHighlight && isHighlighted ? 1.8 : 1.0));
+                    : (isUndiscovered
+                        ? 'rgba(51, 65, 85, 0.55)'
+                        : (isStateSolid 
+                            ? 'rgba(255, 255, 255, 0.95)' 
+                            : hexToRgba(cardHex, borderAlpha))));
+            ctx.lineWidth = isSelected ? 2.5 : (isHovered ? 2.0 : (activeHighlight && isHighlighted && !isUndiscovered ? 1.8 : 1.0));
             ctx.stroke();
             ctx.setLineDash([]);
 
@@ -1264,13 +1285,13 @@ window.PeriodicCanvasGrid = (function() {
                 ctx.stroke();
                 ctx.shadowBlur = 0;
             } else if (isHovered) {
-                ctx.shadowColor = cardHex;
+                ctx.shadowColor = isUndiscovered ? '#94a3b8' : cardHex;
                 ctx.shadowBlur = 10;
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 2.0;
                 ctx.stroke();
                 ctx.shadowBlur = 0;
-            } else if (activeHighlight && isHighlighted) {
+            } else if (activeHighlight && isHighlighted && !isUndiscovered) {
                 ctx.shadowColor = cardHex;
                 ctx.shadowBlur = 6;
                 ctx.strokeStyle = hexToRgba(cardHex, 0.95);
@@ -1280,14 +1301,19 @@ window.PeriodicCanvasGrid = (function() {
             }
 
             // Typography Metrics & Opacity
-            const textDim = (activeHighlight && !isHighlighted);
+            const textDim = (!!activeHighlight && !isHighlighted);
             let numColor, symColorDirect, nameColor, massColor;
 
             const rgbComp = hexToRgbComponents(cardHex);
             const cardLum = (rgbComp[0] * 299 + rgbComp[1] * 587 + rgbComp[2] * 114) / 1000;
-            const isBrightCard = (cardLum > 185) || isStateSolid;
+            const isBrightCard = !isUndiscovered && ((cardLum > 185) || isStateSolid);
 
-            if (isBrightCard) {
+            if (isUndiscovered) {
+                numColor = 'rgba(148, 163, 184, 0.28)';
+                symColorDirect = 'rgba(148, 163, 184, 0.34)';
+                nameColor = 'rgba(148, 163, 184, 0.22)';
+                massColor = 'rgba(148, 163, 184, 0.18)';
+            } else if (isBrightCard) {
                 numColor = textDim ? 'rgba(15, 23, 42, 0.25)' : (isSelected ? '#0f172a' : 'rgba(15, 23, 42, 0.90)');
                 symColorDirect = textDim ? 'rgba(15, 23, 42, 0.25)' : (isSelected ? '#000000' : '#0f172a');
                 nameColor = textDim ? 'rgba(30, 41, 59, 0.20)' : (isSelected ? '#0f172a' : 'rgba(30, 41, 59, 0.95)');
@@ -1317,7 +1343,9 @@ window.PeriodicCanvasGrid = (function() {
             ctx.fillStyle = symColorDirect;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            if (isSelected) {
+            if (isUndiscovered) {
+                ctx.shadowBlur = 0;
+            } else if (isSelected) {
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
                 ctx.shadowBlur = 4;
             } else {

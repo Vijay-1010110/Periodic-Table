@@ -12,7 +12,38 @@
 (function () {
     'use strict';
 
-    const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.periodica.app&hl=en_IN';
+    const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.periodica.app';
+    const REDIRECT_SESSION_KEY = 'periodica_android_play_redirected';
+
+    // Track initial Play Store redirect per browser session so pressing Back returns cleanly to the web view
+    function hasRedirectedThisSession() {
+        try {
+            if (window.sessionStorage && window.sessionStorage.getItem(REDIRECT_SESSION_KEY) === '1') {
+                return true;
+            }
+        } catch (e) {}
+        return window.name === REDIRECT_SESSION_KEY;
+    }
+
+    function markRedirectedThisSession() {
+        try {
+            if (window.sessionStorage) {
+                window.sessionStorage.setItem(REDIRECT_SESSION_KEY, '1');
+            }
+        } catch (e) {}
+        try {
+            window.name = REDIRECT_SESSION_KEY;
+        } catch (e) {}
+    }
+
+    function isNoRedirectOverride() {
+        try {
+            const params = new URLSearchParams(window.location.search || '');
+            return params.get('no_redirect') === '1';
+        } catch (e) {
+            return false;
+        }
+    }
 
     // Tailored messaging for each module
     const ANDROID_FEATURE_MAP = {
@@ -72,6 +103,13 @@
             badge: 'CHALLENGES',
             desc: 'Test your chemistry knowledge with adaptive question banks, timed challenges, high scores, and mastery badges.'
         },
+        'property_view': {
+            title: 'Unlock All 18 Periodic Table Views',
+            subtitle: 'Exclusive to Periodica 3D Android App',
+            icon: '🌈',
+            badge: 'HEATMAPS & VIEWS',
+            desc: 'Visualize State of Matter, Electronegativity, Atomic Radius, Ionization Energy, Melting/Boiling Point, Density, Discovery Timeline, Orbital Blocks, and 32-column layout in the Periodica 3D Android app.'
+        },
         'general': {
             title: 'Download Periodica 3D for Android',
             subtitle: 'The Complete 3D Chemistry & Physics Suite',
@@ -80,6 +118,13 @@
             desc: 'Get the full offline experience with 3D Orbitals, Nuclear Sim Lab, 3D Molecules, Reactions Balancer, and all 118 elements on Google Play.'
         }
     };
+
+    const PROPERTY_VIEW_KEYS = new Set([
+        'state', 'atomicMass', 'energyLevels', 'electronegativity',
+        'meltingPoint', 'boilingPoint', 'electronAffinity', 'ionizationEnergy',
+        'atomicRadius', 'hardness', 'modulus', 'density', 'conductivity',
+        'heat', 'abundance', 'block', 'discoveryYear', 'view_switch', '32col'
+    ]);
 
     // Open Play Store directly
     function openPlayStore(source = 'general') {
@@ -256,6 +301,69 @@
                 cursor: pointer;
                 padding: 6px;
             }
+            body.is-android-web {
+                padding-top: 38px !important;
+                box-sizing: border-box !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+            }
+            body.is-android-web .app-container {
+                flex: 1 1 auto !important;
+                height: auto !important;
+                max-height: 100% !important;
+            }
+            body.is-android-web .mobile-left-nav {
+                top: calc(max(8px, env(safe-area-inset-top, 0px)) + 40px) !important;
+                max-height: calc(100dvh - 50px) !important;
+            }
+            .android-nudge-toast {
+                position: fixed;
+                bottom: 14px;
+                left: 50%;
+                transform: translate(-50%, 120px);
+                opacity: 0;
+                pointer-events: none;
+                z-index: 99990;
+                background: rgba(15, 23, 42, 0.96);
+                border: 1px solid rgba(0, 212, 255, 0.55);
+                border-radius: 28px;
+                padding: 6px 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 16px rgba(0, 212, 255, 0.25);
+                color: #f8fafc;
+                font-size: 0.74rem;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: transform 0.28s ease, opacity 0.28s ease;
+                font-family: var(--font-ui, sans-serif);
+            }
+            .android-nudge-toast.visible {
+                transform: translate(-50%, 0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .android-nudge-toast .nudge-logo-wrap {
+                display: flex;
+                align-items: center;
+                flex-shrink: 0;
+            }
+            .android-nudge-toast .nudge-cta {
+                background: linear-gradient(135deg, #00d4ff, #0284c7);
+                color: #040914;
+                font-weight: 800;
+                font-size: 0.68rem;
+                padding: 3px 9px;
+                border-radius: 12px;
+                flex-shrink: 0;
+            }
+            .android-prop-lock {
+                font-size: 0.65rem;
+                opacity: 0.75;
+                margin-left: 3px;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -335,7 +443,10 @@
         const modal = ensureAndroidModal();
         if (!modal) return;
 
-        const feat = ANDROID_FEATURE_MAP[featureKey] || ANDROID_FEATURE_MAP['general'];
+        const mappedKey = ANDROID_FEATURE_MAP[featureKey]
+            ? featureKey
+            : (PROPERTY_VIEW_KEYS.has(featureKey) ? 'property_view' : 'general');
+        const feat = ANDROID_FEATURE_MAP[mappedKey] || ANDROID_FEATURE_MAP['general'];
 
         const titleEl = document.getElementById('android-modal-feature-title');
         const iconEl = document.getElementById('android-modal-feature-icon');
@@ -410,6 +521,51 @@
         }, 5500);
     }
 
+    // Enforce Property Interface + Category View only on Android Web
+    function enforceAndroidMainAndCategory() {
+        if (!window.isAndroidWeb) return;
+
+        if (typeof window.switchView === 'function') {
+            const currentV = window.currentView || 'main';
+            if (currentV !== 'main' && currentV !== 'properties') {
+                window.switchView('main', false, false);
+            }
+        }
+
+        if (typeof window.currentProperty !== 'undefined' && window.currentProperty !== 'category') {
+            if (typeof window.setTableProperty === 'function') {
+                window.setTableProperty('category');
+            }
+        }
+    }
+
+    // Automatically redirect Android browser visitors to Google Play on initial open.
+    // Because we track the redirect in sessionStorage (with window.name fallback) and use
+    // location.href after load, if the user presses Back from Play Store they return to the
+    // Property Tab & Category View without getting caught in a redirect loop.
+    function triggerInitialPlayStoreRedirect() {
+        if (!window.isAndroidWeb) return;
+        if (window.Platform?.isNative || window.Capacitor?.isNativePlatform?.() || window.Platform?.isIOS) return;
+        if (hasRedirectedThisSession()) return;
+        if (isNoRedirectOverride()) return;
+
+        markRedirectedThisSession();
+        if (typeof window.trackEvent === 'function') {
+            window.trackEvent('play_store_auto_redirect', { url: PLAY_STORE_URL });
+        }
+
+        // Preserve the website's committed history entry so pressing Back from Play Store returns cleanly
+        try {
+            if (window.history && typeof window.history.pushState === 'function') {
+                window.history.pushState({ periodicaAndroidGate: true }, '', window.location.href);
+            }
+        } catch (e) {}
+
+        window.location.href = PLAY_STORE_URL;
+    }
+
+    let _gateInitialized = false;
+
     // Initialize the Android Web Gate
     function initAndroidWebGate() {
         if (!window.isAndroidWeb) return;
@@ -447,15 +603,26 @@
             });
         });
 
-        // 3. Ensure we start strictly on 'main' (Property Interface)
-        if (typeof window.switchView === 'function') {
-            const currentV = window.currentView || 'main';
-            if (currentV !== 'main' && currentV !== 'properties') {
-                window.switchView('main', false, false);
+        // Mark non-category property items as locked in Android Web
+        document.querySelectorAll('#view-main .prop-item:not([data-prop="category"])').forEach(item => {
+            item.classList.add('android-locked-prop');
+            const lbl = item.querySelector('.prop-label');
+            if (lbl && !lbl.querySelector('.android-prop-lock')) {
+                const lockSpan = document.createElement('span');
+                lockSpan.className = 'android-prop-lock';
+                lockSpan.textContent = '🔒';
+                lockSpan.title = 'Unlock in Periodica 3D Android App';
+                lbl.appendChild(lockSpan);
             }
-        }
+        });
 
-        // 4. Subtle periodic reminder nudge
+        // 3. Ensure we start strictly on 'main' (Property Interface) and 'category' view
+        enforceAndroidMainAndCategory();
+
+        if (_gateInitialized) return;
+        _gateInitialized = true;
+
+        // 4. Subtle periodic reminder nudge (after user returns or stays on web)
         setTimeout(() => {
             showAndroidReminderToast('⚡ Unlock 3D Quantum Orbitals & Sim Lab!', 'GET APP');
         }, 9000);
@@ -466,9 +633,31 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAndroidWebGate);
+        document.addEventListener('DOMContentLoaded', () => {
+            initAndroidWebGate();
+            setTimeout(triggerInitialPlayStoreRedirect, 120);
+        });
     } else {
         initAndroidWebGate();
+        setTimeout(triggerInitialPlayStoreRedirect, 120);
     }
+
+    // Handle Back navigation / BFCache restore or returning from Play Store app
+    window.addEventListener('pageshow', () => {
+        if (!window.isAndroidWeb) return;
+        initAndroidWebGate();
+        enforceAndroidMainAndCategory();
+        if (window.PeriodicCanvasGrid && typeof window.PeriodicCanvasGrid.render === 'function') {
+            window.PeriodicCanvasGrid.render();
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!window.isAndroidWeb || document.visibilityState !== 'visible') return;
+        enforceAndroidMainAndCategory();
+        if (window.PeriodicCanvasGrid && typeof window.PeriodicCanvasGrid.render === 'function') {
+            window.PeriodicCanvasGrid.render();
+        }
+    });
 
 })();

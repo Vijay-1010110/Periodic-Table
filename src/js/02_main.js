@@ -88,7 +88,8 @@ window.lockedLegendType = null;
 
 window.lockedLegendGroup = null;
 
-let currentTimelineYear = 2025;
+let currentTimelineYear = 2026;
+window.currentTimelineYear = 2026;
 
 let currentSearchQuery = '';
 
@@ -707,89 +708,49 @@ function applyOptimizedTemperatureUpdate(k) {
 
 
 function applyOptimizedTimelineUpdate(year) {
-
     currentTimelineYear = year;
-
     window.currentTimelineYear = year;
-
     const isMain = currentView === 'main';
-
     if (!isMain || currentProperty !== 'discoveryYear') return;
 
-
-
     // Update discovery count in top readout
-
     const countEl = document.getElementById('timeline-count');
-
     if (countEl && typeof elementsData !== 'undefined') {
-
         let count = 0;
-
         for (let i = 0; i < elementsData.length; i++) {
-
             const dy = elementsData[i].discoveryYear;
-
             if (dy === 'Ancient' || Number(dy) <= year) {
-
                 count++;
-
             }
-
         }
-
         countEl.textContent = `${count} / 118 Discovered`;
-
     }
-
-
 
     const items = getGridCellCache();
-
     if (items && items.length > 0) {
-
         for (let i = 0; i < items.length; i++) {
-
             const item = items[i];
-
             if (item.elData.discoveryYear === 'Ancient') {
-
+                item.cell.classList.remove('timeline-undiscovered');
                 item.cell.style.opacity = '1';
-
                 item.cell.style.filter = 'none';
-
             } else {
-
                 const dYear = item.discYear;
-
-                if (!isNaN(dYear) && dYear > year) {
-
-                    item.cell.style.opacity = '0.2';
-
-                    item.cell.style.filter = 'grayscale(1)';
-
-                } else {
-
-                    item.cell.style.opacity = '1';
-
-                    item.cell.style.filter = 'none';
-
-                }
-
+                const isUndisc = !isNaN(dYear) && dYear > year;
+                item.cell.classList.toggle('timeline-undiscovered', isUndisc);
+                item.cell.style.opacity = '';
+                item.cell.style.filter = 'none';
             }
-
         }
-
     }
 
-
+    if (typeof updateTimelineDisplay === 'function') {
+        updateTimelineDisplay();
+    }
 
     if (window.PeriodicCanvasGrid && typeof window.PeriodicCanvasGrid.render === 'function') {
-
         window.PeriodicCanvasGrid.render();
-
     }
-
 }
 
 
@@ -2016,15 +1977,19 @@ function handleHashRouting() {
 
         switchView('properties', false);
 
-        currentProperty = propMap[hash];
+        const targetProp = propMap[hash];
 
-        document.querySelectorAll('.prop-item:not(.elec-prop-item)').forEach(p => p.classList.remove('active'));
+        if (targetProp !== 'category' && window.isProUser && !window.isProUser()) {
 
-        const propEl = document.querySelector(`.prop-item[data-prop="${propMap[hash]}"]`);
+            setTableProperty('category');
 
-        if (propEl) propEl.classList.add('active');
+            if (window.openProPaywallModal) window.openProPaywallModal(targetProp);
 
-        updateGridVisuals();
+            return;
+
+        }
+
+        setTableProperty(targetProp);
 
     if (window.DomGridZoomController) {
         window.DomGridZoomController.init();
@@ -4846,42 +4811,24 @@ function updateGridVisuals(force = false) {
 
 
 
-        // Timeline opacity logic
-
+        // Timeline dark-background vs illuminated-color logic
         if (isMain && currentProperty === 'discoveryYear') {
-
+            window.currentTimelineYear = currentTimelineYear;
             if (elData.discoveryYear === 'Ancient') {
-
+                cell.classList.remove('timeline-undiscovered');
                 cell.style.opacity = '1';
-
                 cell.style.filter = 'none';
-
             } else {
-
                 const dYear = parseInt(elData.discoveryYear);
-
-                if (!isNaN(dYear) && dYear > currentTimelineYear) {
-
-                    cell.style.opacity = '0.2';
-
-                    cell.style.filter = 'grayscale(1)';
-
-                } else {
-
-                    cell.style.opacity = '1';
-
-                    cell.style.filter = 'none';
-
-                }
-
+                const isUndisc = !isNaN(dYear) && dYear > currentTimelineYear;
+                cell.classList.toggle('timeline-undiscovered', isUndisc);
+                cell.style.opacity = '';
+                cell.style.filter = 'none';
             }
-
         } else {
-
+            cell.classList.remove('timeline-undiscovered');
             cell.style.opacity = '1';
-
             cell.style.filter = 'none';
-
         }
 
 
@@ -4966,9 +4913,21 @@ function updateGridVisuals(force = false) {
     clearLegendHighlighting();
 
     if (isMain) {
-
+        if (currentProperty === 'discoveryYear') {
+            window.currentTimelineYear = currentTimelineYear;
+            const countEl = document.getElementById('timeline-count');
+            if (countEl && typeof elementsData !== 'undefined') {
+                let count = 0;
+                for (let i = 0; i < elementsData.length; i++) {
+                    const dy = elementsData[i].discoveryYear;
+                    if (dy === 'Ancient' || Number(dy) <= currentTimelineYear) count++;
+                }
+                countEl.textContent = `${count} / 118 Discovered`;
+            }
+            if (typeof updateTimelineDisplay === 'function') updateTimelineDisplay();
+        }
         renderLegend();
-
+        if (typeof syncNativeSliderVisibility === 'function') syncNativeSliderVisibility();
     }
 
     updateSelectedCardVisuals();
@@ -7422,9 +7381,7 @@ function renderAufbauDiagram(configStr) {
             
 
             if (window.OrbitalViewer) {
-
-                window.OrbitalViewer.drawOrbital(n, l, 'all');
-
+                window.OrbitalViewer.drawOrbital(n, l, l === 1 ? 1 : 0);
             }
 
 
@@ -7519,16 +7476,11 @@ function renderAufbauDiagram(configStr) {
 
 
 
-    // Automatically show the valence shell in 3D viewer when Aufbau is rendered
-
+    // Automatically show the valence shell (single orientation) in 3D viewer when Aufbau is rendered
     if (window.OrbitalViewer && lastFilledSubshell) {
-
         const nMatch = parseInt(lastFilledSubshell[0]);
-
         const lMatch = getLValue(lastFilledSubshell[1]);
-
-        window.OrbitalViewer.drawOrbital(nMatch, lMatch, 'all');
-
+        window.OrbitalViewer.drawOrbital(nMatch, lMatch, lMatch === 1 ? 1 : 0);
     }
 
 }
@@ -7973,6 +7925,11 @@ function setupLayoutToggle() {
 
         if (currentView !== 'main' && currentView !== 'properties') return;
 
+        if ((window.isAndroidWeb || window.Platform?.isAndroidWeb) && typeof window.openAndroidAppModal === 'function') {
+            window.openAndroidAppModal('32col');
+            return;
+        }
+
 
 
         savedPropertyLayoutMode = savedPropertyLayoutMode === '18col' ? '32col' : '18col';
@@ -8230,17 +8187,47 @@ window.addEventListener('DOMContentLoaded', () => {
 
         }
 
-        // Pre-warm electron sidebar for default Carbon (Z=6)
+        // Pre-warm electron sidebar without overwriting any already-selected element on Main/Isotopes view
 
         if (typeof selectElement === 'function') {
 
             const savedV = currentView;
 
+            const savedEl = selectedElement;
+
+            const targetZ = savedEl ? savedEl.atomicNumber : 6;
+
             currentView = 'electrons';
 
-            selectElement(6, false, false);
+            selectElement(targetZ, false, false);
 
             currentView = savedV;
+
+            if (savedEl) {
+
+                selectedElement = savedEl;
+
+                if (savedV === 'main') {
+
+                    document.getElementById('dh-number').innerText = savedEl.atomicNumber;
+
+                    document.getElementById('dh-mass').innerText = savedEl.atomicMass;
+
+                    document.getElementById('dh-symbol').innerText = savedEl.symbol;
+
+                    document.getElementById('dh-name').innerText = savedEl.name;
+
+                }
+
+                updateSidebarValues(true);
+
+                updateSelectedCardVisuals();
+
+            } else {
+
+                selectedElement = null;
+
+            }
 
         }
 
@@ -8767,6 +8754,7 @@ function openTableTypeModal() {
         grid.innerHTML = config.options.map(opt => {
 
             const isActive = opt.key === activeKey;
+            const isAndroidLocked = (window.isAndroidWeb || window.Platform?.isAndroidWeb) && view === 'main' && opt.key !== 'category';
 
             return `
 
@@ -8776,7 +8764,7 @@ function openTableTypeModal() {
 
                     <div class="type-info">
 
-                        <span class="type-name">${opt.name}</span>
+                        <span class="type-name">${opt.name}${isAndroidLocked ? ' <span class="nav-pro-pill" style="display:inline-block;margin-left:6px;vertical-align:middle;">🔒 APP</span>' : ''}</span>
 
                         <span class="type-desc">${opt.desc}</span>
 
@@ -11375,9 +11363,9 @@ window.dismissRateUsLater = dismissRateUsLater;
 
    ========================================================================== */
 
-const APP_CURRENT_VERSION = window.AppConfig?.app?.version || '4.5.2';
+const APP_CURRENT_VERSION = window.AppConfig?.app?.version || '4.5.3';
 
-const APP_VERSION_CODE = 4512;
+const APP_VERSION_CODE = 4513;
 
 window.isAppUpdateMandatory = false;
 

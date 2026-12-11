@@ -20,8 +20,21 @@ window.OrbitalViewer = {
     modalSlicePlane2: null,
     modalCurrentN: 2,
     modalCurrentL: 1,
-    modalCurrentM: 'all',
+    modalCurrentM: 1,
     modalBindingEnergy_eV: 13.6,
+
+    _getDefaultM: function(l) {
+        return l === 1 ? 1 : 0;
+    },
+
+    _normalizeSingleM: function(l, mParam) {
+        if (mParam === undefined || mParam === null || mParam === 'all' || mParam === '') {
+            return this._getDefaultM(l);
+        }
+        const parsed = parseInt(mParam, 10);
+        if (isNaN(parsed)) return this._getDefaultM(l);
+        return Math.max(-l, Math.min(l, parsed));
+    },
 
     init: function(containerId) {
         const container = document.getElementById(containerId);
@@ -30,18 +43,18 @@ window.OrbitalViewer = {
         if (this.renderer) return;
 
         this.scene = new THREE.Scene();
-        
+
         let width = container.clientWidth || 300;
         let height = container.clientHeight || 200;
 
-        this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        this.camera = new THREE.PerspectiveCamera(45, width / height, 0.05, 1000);
         this.camera.position.z = 8;
         this.camera.position.y = 2;
-        this.camera.lookAt(0,0,0);
+        this.camera.lookAt(0, 0, 0);
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         this.renderer.localClippingEnabled = true;
         container.appendChild(this.renderer.domElement);
 
@@ -55,7 +68,7 @@ window.OrbitalViewer = {
         const dirLight2 = new THREE.DirectionalLight(0x00d4ff, 0.5);
         dirLight2.position.set(-5, -5, -5);
         this.scene.add(dirLight2);
-        
+
         const axesHelper = new THREE.AxesHelper(3);
         this.scene.add(axesHelper);
 
@@ -95,9 +108,10 @@ window.OrbitalViewer = {
             }, { passive: true });
         }
 
+        // With clipIntersection: true, only the single front-right quadrant (x > 0 && z > 0) is sliced out
         this.slicePlane1 = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
         this.slicePlane2 = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
-        
+
         this.drawOrbital();
         if (typeof currentView !== 'undefined' && currentView === 'electrons') {
             this.start();
@@ -106,7 +120,8 @@ window.OrbitalViewer = {
         window.addEventListener('resize', () => this.resize());
 
         const sliceToggle = document.getElementById('slice-orbital');
-        if (sliceToggle) {
+        if (sliceToggle && !sliceToggle.hasAttribute('data-orbital-listener')) {
+            sliceToggle.setAttribute('data-orbital-listener', 'true');
             sliceToggle.addEventListener('change', () => this.drawOrbital());
         }
     },
@@ -118,7 +133,7 @@ window.OrbitalViewer = {
         const h = container.clientHeight;
         if (w > 0 && h > 0) {
             if (this._lastWidth === w && this._lastHeight === h) {
-                return; // Fast path: WebGL buffer already matches exact dimensions! Skip canvas reallocation.
+                return;
             }
             this._lastWidth = w;
             this._lastHeight = h;
@@ -139,7 +154,7 @@ window.OrbitalViewer = {
             else if (elData.radius.covalent) r = elData.radius.covalent;
         }
         this.currentElementRadius = r;
-        
+
         let maxN = 1;
         if (elData.electronConfiguration) {
             const parts = elData.electronConfiguration.split(' ');
@@ -153,6 +168,17 @@ window.OrbitalViewer = {
         this.outermostN = maxN;
     },
 
+    _getOrientationSubLabel: function(l, mlStr) {
+        const lChar = l === 0 ? 's' : (l === 1 ? 'p' : (l === 2 ? 'd' : 'f'));
+        if (lChar === 's') return '';
+        if (lChar === 'p') {
+            if (mlStr === '1') return 'x';
+            if (mlStr === '0') return 'y';
+            if (mlStr === '-1') return 'z';
+        }
+        return ` (m=${mlStr})`;
+    },
+
     updateInfoOverlay: function(n, l, mlStr, calculatedRadius, bindingEnergy) {
         const elNameBox = document.getElementById('oi-element');
         const orbitalBox = document.getElementById('oi-orbital');
@@ -160,47 +186,34 @@ window.OrbitalViewer = {
         const quantumBox = document.getElementById('oi-quantum');
         const bindingBox = document.getElementById('oi-binding');
         const bindingUnit = document.getElementById('oi-binding-unit');
-        
+
         if (elNameBox && this.currentElementData) {
             elNameBox.textContent = `${this.currentElementData.name} (${this.currentElementData.symbol})`;
         }
-        
+
         if (orbitalBox) {
             const lChar = l === 0 ? 's' : (l === 1 ? 'p' : (l === 2 ? 'd' : 'f'));
-            let orientation = '';
-            if (mlStr !== 'all') {
-                if (lChar === 'p') {
-                    if (mlStr === '-1') orientation = 'x';
-                    if (mlStr === '0') orientation = 'y';
-                    if (mlStr === '1') orientation = 'z';
-                } else {
-                    orientation = ` (m=${mlStr})`;
-                }
-            }
+            const orientation = this._getOrientationSubLabel(l, mlStr);
             orbitalBox.innerHTML = `${n}${lChar}<sub>${orientation}</sub>`;
         }
-        
+
         if (radiusBox) {
             let formattedRadius = parseFloat(calculatedRadius.toFixed(2));
             radiusBox.textContent = `Radius: ~${formattedRadius} pm`;
         }
 
         if (quantumBox) {
-            if (mlStr === 'all') {
-                quantumBox.innerHTML = `n=${n}, ℓ=${l}, m<sub>ℓ</sub>=...`;
-            } else {
-                quantumBox.innerHTML = `n=${n}, ℓ=${l}, m<sub>ℓ</sub>=${mlStr}`;
-            }
+            quantumBox.innerHTML = `n=${n}, ℓ=${l}, m<sub>ℓ</sub>=${mlStr}`;
         }
-        
+
         if (bindingBox && bindingEnergy !== undefined) {
             window.currentBindingEnergy_eV = bindingEnergy;
-            
+
             const updateBindingText = () => {
                 const isKj = bindingUnit && bindingUnit.value === 'kJ';
                 let val = window.currentBindingEnergy_eV;
                 let unitStr = "eV";
-                
+
                 if (isKj) {
                     val *= 96.485;
                     unitStr = "kJ/mol";
@@ -212,81 +225,139 @@ window.OrbitalViewer = {
                 }
                 bindingBox.textContent = `E ≈ -${parseFloat(val.toFixed(2))} ${unitStr}`;
             };
-            
+
             if (bindingUnit && !bindingUnit.hasAttribute('data-listener-attached')) {
                 bindingUnit.setAttribute('data-listener-attached', 'true');
                 bindingUnit.addEventListener('change', updateBindingText);
             }
-            
+
             updateBindingText();
         }
     },
 
-    // Mathematical Helpers for Geometry Generation (Optimized 32x32 for 60fps mobile WebGL)
-    _createOrbitalGeometry: function(lType, mType, radius, colorPosHex, colorNegHex, isAllView) {
-        const geom = new THREE.SphereGeometry(radius, 32, 32);
-        const pos = geom.attributes.position;
-        const colors = [];
-        const colorP = new THREE.Color(colorPosHex);
-        const colorN = new THREE.Color(colorNegHex);
-        
-        for (let i = 0; i < pos.count; i++) {
-            const x = pos.getX(i);
-            const y = pos.getY(i);
-            const z = pos.getZ(i);
-            
-            const nx = x / radius;
-            const ny = y / radius;
-            const nz = z / radius;
-            
-            let Y = 0;
-            if (lType === 0) {
-                Y = 1.0;
-            } else if (lType === 1) {
-                if (mType === 0) Y = ny;
-                else if (mType === 1) Y = nx;
-                else if (mType === -1) Y = nz;
-            } else if (lType === 2) {
-                if (mType === 0) Y = (3.0 * ny * ny - 1.0) / 2.0;
-                else if (mType === 1) Y = Math.sqrt(3.0) * nx * ny;
-                else if (mType === -1) Y = Math.sqrt(3.0) * nz * ny;
-                else if (mType === 2) Y = Math.sqrt(3.0) / 2.0 * (nx * nx - nz * nz);
-                else if (mType === -2) Y = Math.sqrt(3.0) * nx * nz;
-            } else if (lType === 3) {
-                if (mType === 0) Y = 0.5 * ny * (5.0 * ny * ny - 3.0);
-                else if (mType === 1) Y = Math.sqrt(6.0)/4.0 * nx * (5.0 * ny * ny - 1.0);
-                else if (mType === -1) Y = Math.sqrt(6.0)/4.0 * nz * (5.0 * ny * ny - 1.0);
-                else if (mType === 2) Y = Math.sqrt(15.0)/2.0 * ny * (nx * nx - nz * nz);
-                else if (mType === -2) Y = Math.sqrt(15.0) * nx * ny * nz;
-                else if (mType === 3) Y = Math.sqrt(10.0)/4.0 * nx * (nx * nx - 3.0 * nz * nz);
-                else if (mType === -3) Y = Math.sqrt(10.0)/4.0 * nz * (3.0 * nx * nx - nz * nz);
-            }
-            
-            const absY = Math.abs(Y);
-            const scale = lType === 0 ? 1.0 : Math.pow(absY, 0.35);
-            
-            pos.setXYZ(i, x * scale, y * scale, z * scale);
-            
-            if (isAllView) {
-                colors.push(colorP.r, colorP.g, colorP.b);
-            } else {
-                if (Y > 0) colors.push(colorP.r, colorP.g, colorP.b);
-                else colors.push(colorN.r, colorN.g, colorN.b);
-            }
+    // High-resolution smooth spherical geometry (80x64 segments align nodal planes cleanly with mesh edges)
+    _evalAngularHarmonic: function(lType, mType, nx, ny, nz) {
+        if (lType === 0) return 1.0;
+        if (lType === 1) {
+            if (mType === 0) return ny;
+            if (mType === 1) return nx;
+            if (mType === -1) return nz;
+            return ny;
         }
-        
-        geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-        geom.computeVertexNormals();
-        return geom;
+        if (lType === 2) {
+            if (mType === 0) return (3.0 * ny * ny - 1.0) / 2.0;
+            if (mType === 1) return Math.sqrt(3.0) * nx * ny;
+            if (mType === -1) return Math.sqrt(3.0) * nz * ny;
+            if (mType === 2) return Math.sqrt(3.0) / 2.0 * (nx * nx - nz * nz);
+            if (mType === -2) return Math.sqrt(3.0) * nx * nz;
+            return (3.0 * ny * ny - 1.0) / 2.0;
+        }
+        if (lType === 3) {
+            if (mType === 0) return 0.5 * ny * (5.0 * ny * ny - 3.0);
+            if (mType === 1) return Math.sqrt(6.0) / 4.0 * nx * (5.0 * ny * ny - 1.0);
+            if (mType === -1) return Math.sqrt(6.0) / 4.0 * nz * (5.0 * ny * ny - 1.0);
+            if (mType === 2) return Math.sqrt(15.0) / 2.0 * ny * (nx * nx - nz * nz);
+            if (mType === -2) return Math.sqrt(15.0) * nx * ny * nz;
+            if (mType === 3) return Math.sqrt(10.0) / 4.0 * nx * (nx * nx - 3.0 * nz * nz);
+            if (mType === -3) return Math.sqrt(10.0) / 4.0 * nz * (3.0 * nx * nx - nz * nz);
+            return 0.5 * ny * (5.0 * ny * ny - 3.0);
+        }
+        return 1.0;
+    },
+
+    _getAngularExponent: function(lType) {
+        if (lType === 0) return 1.0;
+        if (lType === 1) return 0.78;
+        if (lType === 2) return 0.65;
+        return 0.55;
+    },
+
+    _createOrbitalLobeGeometries: function(lType, mType, radius) {
+        const baseGeom = new THREE.SphereGeometry(radius, 88, 72);
+        const basePos = baseGeom.attributes.position;
+        const baseIndex = baseGeom.index;
+        const count = basePos.count;
+        const angularExp = this._getAngularExponent(lType);
+
+        const yVals = new Float32Array(count);
+        const scales = new Float32Array(count);
+        for (let i = 0; i < count; i++) {
+            const x = basePos.getX(i);
+            const y = basePos.getY(i);
+            const z = basePos.getZ(i);
+            const Y = this._evalAngularHarmonic(lType, mType, x / radius, y / radius, z / radius);
+            yVals[i] = Y;
+            scales[i] = lType === 0 ? 1.0 : Math.pow(Math.abs(Y), angularExp);
+        }
+
+        const buildSignGeometry = (signTarget) => {
+            const verts = [];
+            const newIndices = [];
+            const interiorMap = new Int32Array(count);
+            interiorMap.fill(-1);
+            let clampIdx = -1;
+
+            const pushVertex = (vx, vy, vz) => {
+                const idx = verts.length / 3;
+                verts.push(vx, vy, vz);
+                return idx;
+            };
+
+            const getMappedVertex = (origIdx) => {
+                const yv = yVals[origIdx];
+                if (signTarget * yv > 1e-5) {
+                    if (interiorMap[origIdx] !== -1) return interiorMap[origIdx];
+                    const s = scales[origIdx];
+                    const idx = pushVertex(
+                        basePos.getX(origIdx) * s,
+                        basePos.getY(origIdx) * s,
+                        basePos.getZ(origIdx) * s
+                    );
+                    interiorMap[origIdx] = idx;
+                    return idx;
+                }
+                if (clampIdx === -1) clampIdx = pushVertex(0, 0, 0);
+                return clampIdx;
+            };
+
+            for (let t = 0; t < baseIndex.count; t += 3) {
+                const a = baseIndex.getX(t);
+                const b = baseIndex.getX(t + 1);
+                const c = baseIndex.getX(t + 2);
+                const ya = yVals[a] * signTarget;
+                const yb = yVals[b] * signTarget;
+                const yc = yVals[c] * signTarget;
+                if (Math.max(ya, yb, yc) <= 1e-5) continue;
+
+                const na = getMappedVertex(a);
+                const nb = getMappedVertex(b);
+                const nc = getMappedVertex(c);
+                if (na === nb || nb === nc || na === nc) continue;
+                newIndices.push(na, nb, nc);
+            }
+
+            if (newIndices.length === 0) return null;
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+            g.setIndex(newIndices);
+            g.computeVertexNormals();
+            g.computeBoundingSphere();
+            return g;
+        };
+
+        const posGeom = buildSignGeometry(1);
+        const negGeom = lType === 0 ? null : buildSignGeometry(-1);
+        baseGeom.dispose();
+        return { posGeom, negGeom };
     },
 
     _buildOrbitalMeshGroup: function(n, l, mlVal, doSlice, slicePlanes, maxRadius) {
         const group = new THREE.Group();
         const colorBlue = 0x00d4ff;
         const colorRed = 0xef4444;
-        const colorGreen = 0x22c55e;
-        const opacityVal = doSlice ? 0.9 : 0.8;
         const layers = Math.max(1, n - l);
+        const m = this._normalizeSingleM(l, mlVal);
+        const angularExp = this._getAngularExponent(l);
 
         const capVertexShader = `
             varying vec3 vPosition;
@@ -300,36 +371,38 @@ window.OrbitalViewer = {
             varying vec3 vPosition;
             uniform int lType;
             uniform int mType;
+            uniform float angularExp;
             uniform vec3 colorPos;
             uniform vec3 colorNeg;
             uniform float maxRadius;
             uniform float rOuter[6];
             uniform float rInner[6];
             uniform int numLayers;
-            uniform bool isAllView;
             uniform int sliceAxis;
 
             void main() {
                 float x_orb, y_orb, z_orb;
                 if (sliceAxis == 0) {
-                    if (vPosition.x <= 0.0) discard;
+                    // Cut plane on z = 0, exposed face for x >= 0
+                    if (vPosition.x < 0.0) discard;
                     x_orb = vPosition.x;
                     y_orb = vPosition.y;
                     z_orb = 0.0;
                 } else {
-                    if (vPosition.x >= 0.0) discard;
+                    // Cut plane on x = 0 rotated +90deg around Y: local +x points to -z, so world z >= 0 is vPosition.x <= 0
+                    if (vPosition.x > 0.0) discard;
                     x_orb = 0.0;
                     y_orb = vPosition.y;
                     z_orb = -vPosition.x;
                 }
-                
-                float r = sqrt(x_orb*x_orb + y_orb*y_orb + z_orb*z_orb);
-                if (r > maxRadius || r < 0.0001) discard;
-                
+
+                float r = sqrt(x_orb * x_orb + y_orb * y_orb + z_orb * z_orb);
+                if (r > maxRadius || r < 0.0005) discard;
+
                 float nx = x_orb / r;
                 float ny = y_orb / r;
                 float nz = z_orb / r;
-                
+
                 float Y = 0.0;
                 if (lType == 0) {
                     Y = 1.0;
@@ -345,64 +418,65 @@ window.OrbitalViewer = {
                     else if (mType == -2) Y = sqrt(3.0) * nx * nz;
                 } else if (lType == 3) {
                     if (mType == 0) Y = 0.5 * ny * (5.0 * ny * ny - 3.0);
-                    else if (mType == 1) Y = sqrt(6.0)/4.0 * nx * (5.0 * ny * ny - 1.0);
-                    else if (mType == -1) Y = sqrt(6.0)/4.0 * nz * (5.0 * ny * ny - 1.0);
-                    else if (mType == 2) Y = sqrt(15.0)/2.0 * ny * (nx * nx - nz * nz);
+                    else if (mType == 1) Y = sqrt(6.0) / 4.0 * nx * (5.0 * ny * ny - 1.0);
+                    else if (mType == -1) Y = sqrt(6.0) / 4.0 * nz * (5.0 * ny * ny - 1.0);
+                    else if (mType == 2) Y = sqrt(15.0) / 2.0 * ny * (nx * nx - nz * nz);
                     else if (mType == -2) Y = sqrt(15.0) * nx * ny * nz;
-                    else if (mType == 3) Y = sqrt(10.0)/4.0 * nx * (nx * nx - 3.0 * nz * nz);
-                    else if (mType == -3) Y = sqrt(10.0)/4.0 * nz * (3.0 * nx * nx - nz * nz);
+                    else if (mType == 3) Y = sqrt(10.0) / 4.0 * nx * (nx * nx - 3.0 * nz * nz);
+                    else if (mType == -3) Y = sqrt(10.0) / 4.0 * nz * (3.0 * nx * nx - nz * nz);
                 }
-                
+
                 float absY = abs(Y);
-                float scale = lType == 0 ? 1.0 : pow(absY, 0.35);
-                if (scale < 0.001) discard;
-                
+                float scale = lType == 0 ? 1.0 : pow(absY, angularExp);
+                if (scale < 0.002) discard;
+
                 float localR = r / maxRadius;
-                float expectedR = scale;
-                float normalizedR = localR / expectedR;
-                
-                bool insideSolid = false;
-                int layerIdx = 0;
-                for (int i=0; i<6; i++) {
+                float normalizedR = localR / scale;
+
+                int layerIdx = -1;
+                float ringShade = 1.0;
+
+                for (int i = 0; i < 6; i++) {
                     if (i >= numLayers) break;
                     if (normalizedR <= rOuter[i] && normalizedR >= rInner[i]) {
-                        insideSolid = true;
                         layerIdx = i;
+                        float bandWidth = max(0.05, rOuter[i] - rInner[i]);
+                        float bandT = clamp((normalizedR - rInner[i]) / bandWidth, 0.0, 1.0);
+                        ringShade = 0.68 + 0.24 * bandT;
                         break;
                     }
                 }
-                
-                if (!insideSolid) discard;
-                
+
+                if (layerIdx < 0) discard;
+
                 vec3 cP = colorPos;
                 vec3 cN = colorNeg;
                 if (layerIdx == 1 || layerIdx == 3 || layerIdx == 5) {
                     cP = colorNeg;
                     cN = colorPos;
                 }
-                
-                vec3 baseColor = cP;
-                if (!isAllView) {
-                    if (Y < 0.0) baseColor = cN;
-                }
-                
-                gl_FragColor = vec4(baseColor * 0.75, 1.0);
+
+                vec3 baseColor = (Y < 0.0) ? cN : cP;
+                gl_FragColor = vec4(baseColor * ringShade, 1.0);
             }
         `;
 
+        // Non-overlapping radial bands with clean nodal gaps (eliminates shell Z-fighting completely)
         const R_outer = [];
         const R_inner = [];
+        const bandSpan = 1.0 / layers;
         for (let i = 0; i < layers; i++) {
-            const out_frac = 1.0 - (i * 0.95 / layers);
-            const in_frac = (i === layers - 1) ? 0.0 : (1.0 - ((i + 1) * 0.95 / layers));
+            const out_frac = 1.0 - (i * bandSpan);
+            const nodeGap = (i === layers - 1) ? 0.0 : bandSpan * 0.14;
+            const in_frac = (i === layers - 1) ? 0.0 : (out_frac - bandSpan + nodeGap);
             R_outer.push(out_frac);
             R_inner.push(in_frac);
         }
 
-        const createCapMaterial = (lType, mType, colorPosHex, colorNegHex, isAllView, axis) => {
-            const rOuterArr = [0,0,0,0,0,0];
-            const rInnerArr = [0,0,0,0,0,0];
-            for (let i=0; i<layers; i++) {
+        const createCapMaterial = (lType, mType, colorPosHex, colorNegHex, axis) => {
+            const rOuterArr = [0, 0, 0, 0, 0, 0];
+            const rInnerArr = [0, 0, 0, 0, 0, 0];
+            for (let i = 0; i < Math.min(6, layers); i++) {
                 rOuterArr[i] = R_outer[i];
                 rInnerArr[i] = R_inner[i];
             }
@@ -412,92 +486,141 @@ window.OrbitalViewer = {
                 uniforms: {
                     lType: { value: lType },
                     mType: { value: mType },
+                    angularExp: { value: angularExp },
                     colorPos: { value: new THREE.Color(colorPosHex) },
                     colorNeg: { value: new THREE.Color(colorNegHex) },
                     maxRadius: { value: maxRadius },
                     rOuter: { value: rOuterArr },
                     rInner: { value: rInnerArr },
-                    numLayers: { value: layers },
-                    isAllView: { value: isAllView },
+                    numLayers: { value: Math.min(6, layers) },
                     sliceAxis: { value: axis }
                 },
+                transparent: false,
+                depthWrite: true,
                 side: THREE.DoubleSide
             });
         };
 
-        const generateShell = (lType, mlType, scaleFactor, primaryColorHex, secondaryColorHex, isAllView) => {
-            const matOpts = {
-                vertexColors: true,
-                transparent: true,
-                opacity: opacityVal,
-                shininess: 90,
-                side: THREE.DoubleSide
-            };
-            if (doSlice && slicePlanes && slicePlanes.length > 0) {
-                matOpts.clippingPlanes = slicePlanes;
-                matOpts.clipShadows = true;
-            }
-            const material = new THREE.MeshPhongMaterial(matOpts);
-            const geometry = this._createOrbitalGeometry(lType, mlType, maxRadius * scaleFactor, primaryColorHex, secondaryColorHex, isAllView);
-            return new THREE.Mesh(geometry, material);
-        };
-
-        const renderSingleOrientation = (mlTarget, primaryColor, isAllView) => {
-            const subGrp = new THREE.Group();
-            for (let i = 0; i < layers; i++) {
-                const outScale = R_outer[i];
-                const inScale = R_inner[i];
-                const c1 = (i % 2 === 0) ? primaryColor : colorRed;
-                const c2 = (i % 2 === 0) ? colorRed : primaryColor;
-                
-                subGrp.add(generateShell(l, mlTarget, outScale, c1, c2, isAllView));
-                if (inScale > 0) {
-                    subGrp.add(generateShell(l, mlTarget, inScale, c1, c2, isAllView));
+        const addLobeShell = (targetGrp, geometry, lobeColorHex, isSolidLayer, opacityBack, opacityFront, orderBase) => {
+            if (!geometry) return;
+            const commonClip = doSlice && slicePlanes && slicePlanes.length > 0;
+            const applyClip = (opts) => {
+                if (commonClip) {
+                    opts.clippingPlanes = slicePlanes;
+                    opts.clipIntersection = true; // Slice ONLY the intersection (x > 0 && z > 0), keeping 270 deg intact!
+                    opts.clipShadows = true;
                 }
+                return opts;
+            };
+
+            if (isSolidLayer) {
+                const frontMat = new THREE.MeshPhongMaterial(applyClip({
+                    color: lobeColorHex,
+                    shininess: 85,
+                    transparent: false,
+                    depthWrite: true,
+                    side: THREE.FrontSide
+                }));
+                targetGrp.add(new THREE.Mesh(geometry, frontMat));
+
+                if (doSlice) {
+                    const innerColor = new THREE.Color(lobeColorHex).multiplyScalar(0.76);
+                    const backMat = new THREE.MeshPhongMaterial(applyClip({
+                        color: innerColor,
+                        shininess: 35,
+                        transparent: false,
+                        depthWrite: true,
+                        side: THREE.BackSide
+                    }));
+                    targetGrp.add(new THREE.Mesh(geometry, backMat));
+                }
+                return;
             }
-            
+
             if (doSlice) {
-                const capGeo = new THREE.PlaneGeometry(maxRadius * 2.5, maxRadius * 2.5);
-                const capMatZ = createCapMaterial(l, mlTarget, primaryColor, colorRed, isAllView, 0);
-                const capMeshZ = new THREE.Mesh(capGeo, capMatZ);
-                capMeshZ.position.z = -0.001 - ((mlTarget + l) * 0.0005);
-                subGrp.add(capMeshZ);
-                
-                const capMatX = createCapMaterial(l, mlTarget, primaryColor, colorRed, isAllView, 1);
-                const capMeshX = new THREE.Mesh(capGeo, capMatX);
-                capMeshX.rotation.y = Math.PI / 2;
-                capMeshX.position.x = -0.001 - ((mlTarget + l) * 0.0005);
-                subGrp.add(capMeshX);
+                const backMat = new THREE.MeshPhongMaterial(applyClip({
+                    color: lobeColorHex,
+                    transparent: true,
+                    opacity: opacityBack,
+                    shininess: 55,
+                    depthWrite: false,
+                    side: THREE.BackSide
+                }));
+                const backMesh = new THREE.Mesh(geometry, backMat);
+                backMesh.renderOrder = orderBase;
+                targetGrp.add(backMesh);
             }
-            return subGrp;
+
+            // Depth pre-pass on FrontSide ensures the back lobe of an outer transparent shell NEVER overdraws its front lobe
+            const depthPreMat = new THREE.MeshPhongMaterial(applyClip({
+                color: lobeColorHex,
+                colorWrite: false,
+                depthWrite: true,
+                polygonOffset: true,
+                polygonOffsetFactor: 1,
+                polygonOffsetUnits: 1,
+                side: THREE.FrontSide
+            }));
+            const depthMesh = new THREE.Mesh(geometry, depthPreMat);
+            depthMesh.renderOrder = orderBase + 1;
+            targetGrp.add(depthMesh);
+
+            const frontMat = new THREE.MeshPhongMaterial(applyClip({
+                color: lobeColorHex,
+                transparent: true,
+                opacity: opacityFront,
+                shininess: 85,
+                depthWrite: false,
+                depthFunc: THREE.LessEqualDepth,
+                side: THREE.FrontSide
+            }));
+            const frontMesh = new THREE.Mesh(geometry, frontMat);
+            frontMesh.renderOrder = orderBase + 2;
+            targetGrp.add(frontMesh);
         };
 
-        if (mlVal === 'all') {
-            if (l === 1) {
-                group.add(renderSingleOrientation(1, colorRed, true));    // px
-                group.add(renderSingleOrientation(-1, colorGreen, true)); // py
-                group.add(renderSingleOrientation(0, colorBlue, true));   // pz
-            } else if (l === 2) {
-                group.add(renderSingleOrientation(0, colorBlue, true));
-                group.add(renderSingleOrientation(1, colorRed, true));
-                group.add(renderSingleOrientation(-1, colorGreen, true));
-                group.add(renderSingleOrientation(2, 0xf59e0b, true));
-                group.add(renderSingleOrientation(-2, 0xec4899, true));
-            } else if (l === 3) {
-                group.add(renderSingleOrientation(0, colorBlue, true));
-                group.add(renderSingleOrientation(1, colorRed, true));
-                group.add(renderSingleOrientation(-1, colorGreen, true));
-                group.add(renderSingleOrientation(2, 0xf59e0b, true));
-                group.add(renderSingleOrientation(-2, 0xec4899, true));
-                group.add(renderSingleOrientation(3, 0x06b6d4, true));
-                group.add(renderSingleOrientation(-3, 0x8b5cf6, true));
-            } else {
-                group.add(renderSingleOrientation(0, colorBlue, true));
+        const addLayerMeshPair = (radiusFrac, isSolid, cPos, cNeg, opacityBack, opacityFront, orderBase) => {
+            const { posGeom, negGeom } = this._createOrbitalLobeGeometries(l, m, maxRadius * radiusFrac);
+            addLobeShell(group, posGeom, cPos, isSolid, opacityBack, opacityFront, orderBase);
+            addLobeShell(group, negGeom, cNeg, isSolid, opacityBack, opacityFront, orderBase + 4);
+        };
+
+        // Render innermost layer first -> outermost layer last for clean depth & transparency stacking
+        for (let i = layers - 1; i >= 0; i--) {
+            const outScale = R_outer[i];
+            const inScale = R_inner[i];
+            const c1 = (i % 2 === 0) ? colorBlue : colorRed;
+            const c2 = (i % 2 === 0) ? colorRed : colorBlue;
+            const isInnermost = (i === layers - 1);
+            const orderBase = (layers - i) * 12;
+
+            const alphaFront = (layers === 1) ? 1.0 : (doSlice ? 0.84 : Math.max(0.42, 0.72 - (layers - 1 - i) * 0.14));
+            const alphaBack = alphaFront * 0.62;
+            addLayerMeshPair(outScale, isInnermost, c1, c2, alphaBack, alphaFront, orderBase);
+
+            // Inner radial node wall is only visible when sliced open
+            if (doSlice && inScale > 0.01) {
+                addLayerMeshPair(inScale, isInnermost, c1, c2, alphaBack * 0.85, alphaFront * 0.9, orderBase - 8);
             }
-        } else {
-            const m = parseInt(mlVal) || 0;
-            group.add(renderSingleOrientation(m, colorBlue, false));
         }
+
+        if (doSlice) {
+            const capGeo = new THREE.PlaneGeometry(maxRadius * 2.5, maxRadius * 2.5);
+
+            // Cut wall 1: z = 0, x >= 0
+            const capMatZ = createCapMaterial(l, m, colorBlue, colorRed, 0);
+            const capMeshZ = new THREE.Mesh(capGeo, capMatZ);
+            capMeshZ.position.set(0, 0, 0);
+            group.add(capMeshZ);
+
+            // Cut wall 2: x = 0, z >= 0
+            const capMatX = createCapMaterial(l, m, colorBlue, colorRed, 1);
+            const capMeshX = new THREE.Mesh(capGeo, capMatX);
+            capMeshX.rotation.y = Math.PI / 2;
+            capMeshX.position.set(0, 0, 0);
+            group.add(capMeshX);
+        }
+
         return group;
     },
 
@@ -506,8 +629,10 @@ window.OrbitalViewer = {
 
         const n = nParam !== undefined ? parseInt(nParam) : (this.currentN || 2);
         const l = lParam !== undefined ? parseInt(lParam) : (this.currentL !== undefined ? this.currentL : 1);
-        let mlStr = subset !== undefined ? subset.toString() : (this.currentMl !== undefined ? this.currentMl.toString() : 'all');
-        
+        const rawSub = subset !== undefined ? subset : this.currentMl;
+        const mVal = this._normalizeSingleM(l, rawSub);
+        const mlStr = mVal.toString();
+
         this.currentN = n;
         this.currentL = l;
         this.currentMl = mlStr;
@@ -518,7 +643,7 @@ window.OrbitalViewer = {
 
         const orbitalKey = `${Z}_${n}_${l}_${mlStr}_${doSlice}`;
         if (!force && this._renderedOrbitalKey === orbitalKey && this.currentOrbitalGroup) {
-            return; // Fast path: Exact orbital geometry already active!
+            return;
         }
         this._renderedOrbitalKey = orbitalKey;
 
@@ -539,8 +664,8 @@ window.OrbitalViewer = {
         }
 
         let specificBindingEnergy = 0;
-        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0) 
-                   ? this.currentElementData.ionizationEnergies[0] / 96.485 : 13.6; 
+        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0)
+                   ? this.currentElementData.ionizationEnergies[0] / 96.485 : 13.6;
         const e1 = 13.6 * Math.pow(Math.max(1, Z - 1), 2);
 
         if (outerN <= 1) specificBindingEnergy = ie;
@@ -550,7 +675,7 @@ window.OrbitalViewer = {
             const kE = Math.log(ie / e1) / (outerN - 1);
             specificBindingEnergy = e1 * Math.exp(kE * (n - 1));
         }
-        
+
         this.updateInfoOverlay(n, l, mlStr, specificRadius, specificBindingEnergy);
 
         if (this.currentOrbitalGroup) {
@@ -566,28 +691,20 @@ window.OrbitalViewer = {
         }
 
         const clippingPlanes = doSlice ? [this.slicePlane1, this.slicePlane2] : [];
-        const layers = Math.max(1, n - l);
-        
-        const sliceLabel = document.getElementById('slice-orbital') ? document.getElementById('slice-orbital').parentElement : null;
+
+        // Always keep Slice View control accessible for single orbitals
+        const sliceLabel = sliceToggle ? sliceToggle.parentElement : null;
         if (sliceLabel) {
-            if (layers <= 1 || mlStr === 'all') {
-                sliceLabel.style.display = 'none';
-                if (doSlice && document.getElementById('slice-orbital')) {
-                    document.getElementById('slice-orbital').checked = false;
-                    clippingPlanes.length = 0;
-                }
-            } else {
-                sliceLabel.style.display = 'flex';
-            }
+            sliceLabel.style.display = 'flex';
         }
 
         const maxRadius = this.currentElementRadius / 100.0;
-        this.currentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mlStr, doSlice, clippingPlanes, maxRadius);
+        this.currentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mVal, doSlice, clippingPlanes, maxRadius);
         this.scene.add(this.currentOrbitalGroup);
     },
 
     // =========================================================================
-    // DEDICATED 3D ORBITAL VISUALIZER MODAL
+    // DEDICATED 3D ORBITAL VISUALIZER MODAL (Single Orientation View)
     // =========================================================================
     initModal: function() {
         const container = document.getElementById('ovm-canvas-container');
@@ -598,7 +715,7 @@ window.OrbitalViewer = {
         let width = container.clientWidth || 400;
         let height = container.clientHeight || 280;
 
-        this.modalCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        this.modalCamera = new THREE.PerspectiveCamera(45, width / height, 0.05, 1000);
         this.modalCamera.position.set(0, 2, 8);
         this.modalCamera.lookAt(0, 0, 0);
 
@@ -629,15 +746,18 @@ window.OrbitalViewer = {
             this.modalControls.autoRotate = true;
             this.modalControls.autoRotateSpeed = 2.0;
             this.modalControls.enableZoom = true;
+            this.modalControls.minDistance = 1.6;
+            this.modalControls.maxDistance = 24;
         }
 
+        // With clipIntersection: true, only the single front-right quadrant (x > 0 && z > 0) is sliced out
         this.modalSlicePlane1 = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
         this.modalSlicePlane2 = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
 
         const subshellSelect = document.getElementById('ovm-subshell-select');
         if (subshellSelect) {
             const allSubshells = [
-                '1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p', 
+                '1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p',
                 '5s', '4d', '5p', '6s', '4f', '5d', '6p', '7s', '5f', '6d', '7p'
             ];
             subshellSelect.innerHTML = allSubshells.map(s => `<option value="${s}">${s}</option>`).join('');
@@ -646,8 +766,9 @@ window.OrbitalViewer = {
                 const n = parseInt(val[0]);
                 const lChar = val[1];
                 const l = lChar === 's' ? 0 : (lChar === 'p' ? 1 : (lChar === 'd' ? 2 : 3));
-                this.updateModalOrientationOptions(l, 'all');
-                this.drawModalOrbital(n, l, 'all');
+                const defaultM = this._getDefaultM(l);
+                this.updateModalOrientationOptions(l, defaultM);
+                this.drawModalOrbital(n, l, defaultM);
             });
         }
 
@@ -683,23 +804,22 @@ window.OrbitalViewer = {
         window.addEventListener('resize', () => this.resizeModal());
     },
 
-    updateModalOrientationOptions: function(l, selectedM = 'all') {
+    updateModalOrientationOptions: function(l, selectedM) {
         const orientationSelect = document.getElementById('ovm-orientation-select');
         if (!orientationSelect) return;
 
+        const chosenM = this._normalizeSingleM(l, selectedM).toString();
         let options = [];
         if (l === 0) {
-            options = [{ val: 'all', label: 'Spherical (m = 0)' }];
+            options = [{ val: '0', label: 'Spherical (m = 0)' }];
         } else if (l === 1) {
             options = [
-                { val: 'all', label: 'All (Px, Py, Pz)' },
                 { val: '1', label: 'Px (m = +1)' },
                 { val: '0', label: 'Py (m = 0)' },
                 { val: '-1', label: 'Pz (m = -1)' }
             ];
         } else if (l === 2) {
             options = [
-                { val: 'all', label: 'All (5 orientations)' },
                 { val: '0', label: 'dz² (m = 0)' },
                 { val: '1', label: 'dxz (m = +1)' },
                 { val: '-1', label: 'dyz (m = -1)' },
@@ -708,7 +828,6 @@ window.OrbitalViewer = {
             ];
         } else if (l === 3) {
             options = [
-                { val: 'all', label: 'All (7 orientations)' },
                 { val: '0', label: 'fz³ (m = 0)' },
                 { val: '1', label: 'fxz² (m = +1)' },
                 { val: '-1', label: 'fyz² (m = -1)' },
@@ -719,8 +838,8 @@ window.OrbitalViewer = {
             ];
         }
 
-        orientationSelect.innerHTML = options.map(o => 
-            `<option value="${o.val}" ${String(o.val) === String(selectedM) ? 'selected' : ''}>${o.label}</option>`
+        orientationSelect.innerHTML = options.map(o =>
+            `<option value="${o.val}" ${String(o.val) === chosenM ? 'selected' : ''}>${o.label}</option>`
         ).join('');
     },
 
@@ -730,7 +849,7 @@ window.OrbitalViewer = {
 
         const n = nParam !== undefined ? parseInt(nParam) : (this.currentN || 2);
         const l = lParam !== undefined ? parseInt(lParam) : (this.currentL !== undefined ? this.currentL : 1);
-        const m = mParam !== undefined ? mParam.toString() : 'all';
+        const m = this._normalizeSingleM(l, mParam !== undefined ? mParam : this.currentMl);
 
         if (window.PeriodicaNativeSlider && window.PeriodicaNativeSlider.setVisibility) {
             window.PeriodicaNativeSlider.setVisibility(false);
@@ -795,7 +914,8 @@ window.OrbitalViewer = {
 
         const n = parseInt(nParam);
         const l = parseInt(lParam);
-        const mlStr = mlParam !== undefined ? mlParam.toString() : 'all';
+        const mVal = this._normalizeSingleM(l, mlParam);
+        const mlStr = mVal.toString();
 
         this.modalCurrentN = n;
         this.modalCurrentL = l;
@@ -805,16 +925,14 @@ window.OrbitalViewer = {
 
         const badge = document.getElementById('ovm-orientation-badge');
         if (badge) {
-            let orientLabel = '';
-            if (mlStr === 'all') {
-                orientLabel = `${n}${lChar} (All orientations)`;
+            if (l === 0) {
+                badge.innerHTML = `${n}s (m = 0)`;
             } else if (l === 1) {
                 const pAxis = mlStr === '1' ? 'x' : (mlStr === '0' ? 'y' : 'z');
                 badge.innerHTML = `${n}p<sub>${pAxis}</sub> (m = ${mlStr})`;
             } else {
                 badge.innerHTML = `${n}${lChar} (m = ${mlStr})`;
             }
-            if (orientLabel) badge.innerHTML = orientLabel;
         }
 
         const quantumText = document.getElementById('ovm-quantum-text');
@@ -843,7 +961,7 @@ window.OrbitalViewer = {
         if (radText) radText.textContent = `~${parseFloat(specificRadius.toFixed(1))} pm`;
 
         let specificBindingEnergy = 0;
-        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0) 
+        const ie = (this.currentElementData && this.currentElementData.ionizationEnergies && this.currentElementData.ionizationEnergies.length > 0)
                    ? this.currentElementData.ionizationEnergies[0] / 96.485 : 13.6;
         const e1 = 13.6 * Math.pow(Math.max(1, Z - 1), 2);
 
@@ -863,19 +981,14 @@ window.OrbitalViewer = {
             const match = cfg.match(new RegExp(`${n}${lChar}(\\d+)`));
             const count = match ? parseInt(match[1]) : 0;
             const numOrbs = 2 * l + 1;
-            
-            if (mlStr === 'all') {
-                occText.textContent = `${count} e⁻ in ${n}${lChar}`;
-            } else {
-                const mIndex = parseInt(mlStr) + l;
-                let orbElectrons = 0;
-                if (count > mIndex) orbElectrons = 1;
-                if (count > numOrbs + mIndex) orbElectrons = 2;
-                
-                if (orbElectrons === 2) occText.innerHTML = '<span style="color:#00ffff; font-weight:800;">Paired (↿⇂)</span>';
-                else if (orbElectrons === 1) occText.innerHTML = '<span style="color:#22c55e; font-weight:800;">Single (↿)</span>';
-                else occText.innerHTML = '<span style="color:#94a3b8;">Empty (0 e⁻)</span>';
-            }
+            const mIndex = mVal + l;
+            let orbElectrons = 0;
+            if (count > mIndex) orbElectrons = 1;
+            if (count > numOrbs + mIndex) orbElectrons = 2;
+
+            if (orbElectrons === 2) occText.innerHTML = '<span style="color:#00ffff; font-weight:800;">Paired (↿⇂)</span>';
+            else if (orbElectrons === 1) occText.innerHTML = '<span style="color:#22c55e; font-weight:800;">Single (↿)</span>';
+            else occText.innerHTML = '<span style="color:#94a3b8;">Empty (0 e⁻)</span>';
         }
 
         if (this.modalCurrentOrbitalGroup) {
@@ -895,7 +1008,10 @@ window.OrbitalViewer = {
         const clippingPlanes = doSlice ? [this.modalSlicePlane1, this.modalSlicePlane2] : [];
 
         const maxRadius = this.currentElementRadius / 100.0;
-        this.modalCurrentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mlStr, doSlice, clippingPlanes, maxRadius);
+        if (this.modalControls) {
+            this.modalControls.minDistance = Math.max(1.2, maxRadius * 1.35);
+        }
+        this.modalCurrentOrbitalGroup = this._buildOrbitalMeshGroup(n, l, mVal, doSlice, clippingPlanes, maxRadius);
         this.modalScene.add(this.modalCurrentOrbitalGroup);
     },
 
@@ -940,7 +1056,7 @@ window.OrbitalViewer = {
         if (!this.isRunning) return;
         if (!this.boundAnimate) this.boundAnimate = this.animate.bind(this);
         this.animationId = requestAnimationFrame(this.boundAnimate);
-        
+
         if (this.controls) this.controls.update();
         if (this.renderer && this.scene && this.camera) this.renderer.render(this.scene, this.camera);
     },
@@ -965,7 +1081,7 @@ window.OrbitalViewer = {
         if (!this.isModalRunning) return;
         if (!this.boundAnimateModal) this.boundAnimateModal = this.animateModal.bind(this);
         this.modalAnimationId = requestAnimationFrame(this.boundAnimateModal);
-        
+
         if (this.modalControls) this.modalControls.update();
         if (this.modalRenderer && this.modalScene && this.modalCamera) {
             this.modalRenderer.render(this.modalScene, this.modalCamera);

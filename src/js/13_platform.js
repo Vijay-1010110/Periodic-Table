@@ -15,10 +15,10 @@ window.Platform = (function() {
     const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
     const isAndroid = /android/i.test(userAgent);
 
-    // Check if running in mobile browser on Android (not inside native app wrapper)
+    // Check if running in mobile browser on Android (not inside native app wrapper, and strictly NOT iOS or desktop)
     const urlParams = (typeof window !== 'undefined' && window.location && window.location.search) ? new URLSearchParams(window.location.search) : null;
     const forceAndroid = urlParams ? (urlParams.get('android_test') === '1' || urlParams.get('simulate') === 'android') : false;
-    const isAndroidWeb = (isAndroid || forceAndroid) && !isCapacitorNative;
+    const isAndroidWeb = ((isAndroid && !isIOS) || forceAndroid) && !isCapacitorNative;
     window.isAndroidWeb = isAndroidWeb;
 
     const platform = {
