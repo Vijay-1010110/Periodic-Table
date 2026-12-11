@@ -9912,8 +9912,8 @@ window.DomGridZoomController = (function() {
         grid.style.setProperty('--orb-box-h', `${orbBoxH}px`);
         grid.style.setProperty('--orb-fs', `${orbFs}px`);
 
-        grid.style.setProperty('margin-top', `${groupHeaderH}px`, 'important');
-        grid.style.setProperty('margin-left', `${periodMarginLeft}px`, 'important');
+        grid.style.setProperty('margin-top', `${groupHeaderH + 6}px`, 'important');
+        grid.style.setProperty('margin-left', `${Math.round(periodMarginLeft / 2)}px`, 'important');
 
         // Position Group (1..18) and Period (1..7, 6*, 7*) axis indicators around the DOM grid
         const layer = ensureAxisOverlay(grid);
@@ -11545,9 +11545,9 @@ window.dismissRateUsLater = dismissRateUsLater;
 
    ========================================================================== */
 
-const APP_CURRENT_VERSION = window.AppConfig?.app?.version || '4.5.3';
+const APP_CURRENT_VERSION = window.AppConfig?.app?.version || '4.5.4';
 
-const APP_VERSION_CODE = 4513;
+const APP_VERSION_CODE = 4514;
 
 window.isAppUpdateMandatory = false;
 

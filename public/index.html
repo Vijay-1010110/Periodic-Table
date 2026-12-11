@@ -3998,7 +3998,7 @@ body.has-native-slider #temp-custom-slider {
         overflow: hidden !important;
         position: relative !important;
         display: flex !important;
-        align-items: center !important;
+        align-items: flex-start !important;
         justify-content: center !important;
     }
 
@@ -112827,8 +112827,8 @@ window.DomGridZoomController = (function() {
         grid.style.setProperty('--orb-box-h', `${orbBoxH}px`);
         grid.style.setProperty('--orb-fs', `${orbFs}px`);
 
-        grid.style.setProperty('margin-top', `${groupHeaderH}px`, 'important');
-        grid.style.setProperty('margin-left', `${periodMarginLeft}px`, 'important');
+        grid.style.setProperty('margin-top', `${groupHeaderH + 6}px`, 'important');
+        grid.style.setProperty('margin-left', `${Math.round(periodMarginLeft / 2)}px`, 'important');
 
         // Position Group (1..18) and Period (1..7, 6*, 7*) axis indicators around the DOM grid
         const layer = ensureAxisOverlay(grid);

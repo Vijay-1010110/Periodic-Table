@@ -3943,7 +3943,7 @@ body.has-native-slider #temp-custom-slider {
         overflow: hidden !important;
         position: relative !important;
         display: flex !important;
-        align-items: center !important;
+        align-items: flex-start !important;
         justify-content: center !important;
     }
 
