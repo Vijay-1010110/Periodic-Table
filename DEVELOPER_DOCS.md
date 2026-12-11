@@ -9,19 +9,19 @@
 
 | Service / Platform | Account / Email | Identifier / Resource | Notes & Dashboard |
 | :--- | :--- | :--- | :--- |
-| **Primary Admin / Owner Email** | `vijayvishwakarma2532002@gmail.com` | Owner of Firebase, GA4, GSC, Git commits | Bind locally via `firebase login:use vijayvishwakarma2532002@gmail.com` |
+| **Primary Admin / Owner Email** | `vijayvishwakarma2532002@gmail.com` | Owner of Firebase, GA4, GSC, Git commits | Bind locally via `firebase login:use vijayvishwakarma2532002@gmail.com` *(never switch this folder to `vijay.americavpn@gmail.com`, which belongs to unrelated projects)* |
 | **Public Support & Contact Email** | `periodicax.support@gmail.com` | In-app support, privacy policy, citations, feedback | Referenced in `src/js/00_config.js`, `src/index.html`, `src/js/02_main.js`, `privacy.html` |
 | **Blogger Bot Sender Gmail** | `thirdparty597@gmail.com` | SMTP SSL (`smtp.gmail.com:465`) | Uses App Password in `GMAIL_APP_PASSWORD` secret / local gitignored `blogger_bot/.env` |
 | **Blogger Target Mail-to-Blog** | `thirdparty597.PostBlog@blogger.com` | Secret Word key: `BLOGGER_SECRET_WORD` | Automated daily SEO posts via `.github/workflows/daily_blog_post.yml` |
 | **GitHub Actions Bot Identity** | `bot@periodica.app` | Git user: `Periodica-Blogger-Bot` | Auto-commits `blogger_bot/data/blog_history.json` (`[skip ci]`) |
-| **GitHub Account & Repository** | `Vijay-1010110` | `Vijay-1010110/Periodic-Table` | [github.com/Vijay-1010110/Periodic-Table](https://github.com/Vijay-1010110/Periodic-Table) |
+| **GitHub Account & Repository** | `Vijay-1010110` (`vijayvishwakarma2532002@gmail.com`) | `Vijay-1010110/Periodic-Table` | [github.com/Vijay-1010110/Periodic-Table](https://github.com/Vijay-1010110/Periodic-Table) |
 | **Firebase Hosting (Primary Web)** | `vijayvishwakarma2532002@gmail.com` | Project: `PeriodicaX` (`periodica-x-app`, `#1022290305270`) | Live URL: [https://periodica-x-app.web.app](https://periodica-x-app.web.app) |
 | **GitHub Pages (Secondary / Legal)** | `Vijay-1010110` | Branch: `main` / `gh-pages` (legal & privacy) | Live URL: [https://vijay-1010110.github.io/Periodic-Table/](https://vijay-1010110.github.io/Periodic-Table/) |
 | **Google Play Store (Android App)** | Developer: `Vijay-1010110` | Package ID: `com.periodica.app` (`Periodica 3D: Periodic Table`) | [Google Play Listing](https://play.google.com/store/apps/details?id=com.periodica.app) |
-| **Privacy Policy & Terms** | `periodicax.support@gmail.com` | `https://periodica-3d.web.app/privacy-policy` + `privacy.html` / `terms.html` | COPPA-safe offline-first policy; `gh-pages` branch hosts legal pages |
-| **Google Analytics 4 (GA4)** | `vijayvishwakarma2532002@gmail.com` | Measurement ID: `G-4EN5NFDF90` | [analytics.google.com](https://analytics.google.com/) |
-| **Google Search Console (GSC)** | `vijayvishwakarma2532002@gmail.com` | Tag: `ZbZNjpiUNBseMfcBvLLECTlBmqwCRTB-NCTmpHa0e70` | Sitemap: `https://periodica-x-app.web.app/sitemap.xml` |
-| **Google AdMob / AdSense** | *(Disabled / Placeholder)* | `features.enableAds: false`, `admob.isTesting: true`, `ads.txt` placeholder | App & Web currently run 100% ad-free (`src/js/00_config.js`) |
+| **Privacy Policy & Terms** | `periodicax.support@gmail.com` | `/privacy.html`, `/terms.html` + `https://periodica-3d.web.app/privacy-policy` | COPPA-safe offline-first policy; also copied to `public/` by `build.py` |
+| **Google Analytics 4 (GA4 — Web-Only)** | `vijayvishwakarma2532002@gmail.com` | Measurement ID: `G-4EN5NFDF90` | [analytics.google.com](https://analytics.google.com/) — loaded solely in Web via `src/js/27_web_analytics_seo.js` (skipped on Android native) |
+| **Google Search Console (GSC)** | `vijayvishwakarma2532002@gmail.com` | Meta: `ZbZNjpiUNBseMfcBvLLECTlBmqwCRTB-NCTmpHa0e70` & File: `google6b7d837ae23a3082.html` | Sitemap: `https://periodica-x-app.web.app/sitemap.xml`; Play App Indexing link to `com.periodica.app` |
+| **Google AdMob / AdSense** | *(Disabled / Placeholder)* | `features.enableAds: false`, `admob.isTesting: true`, `ads.txt` (`pub-YOUR_ADSENSE_ID_HERE`) | App & Web currently run 100% ad-free (`src/js/00_config.js`) |
 | **Google Play Billing / Entitlements** | `com.periodica.app` | Entitlement: `periodica_pro` (`periodica_is_pro`) | SKUs: `periodica_pro_lifetime`, `periodica_pro_monthly`, `periodica_pro_annual`, `periodica_remove_ads` |
 | **Bing / Yandex / Microsoft Clarity** | *(Pending Setup)* | Placeholders in root `index.html` (`YOUR_*_ID_HERE`) | Configure when webmaster properties are verified |
 
@@ -145,6 +145,15 @@ git push origin main
 | `./#compare` | Dual Element Comparator | `https://periodica-x-app.web.app/#compare` |
 | `./#quiz` | Interactive Chemistry Quiz | `https://periodica-x-app.web.app/#quiz` |
 | `./#simulations` / `./#simlab` | 3D Simulation Lab | `https://periodica-x-app.web.app/#simulations` |
+| `./#electrons?z=29` | Deep Link to Tab + Element | `https://periodica-x-app.web.app/#electrons?z=29` |
 | `./#78` / `./#Au` / `./#element-carbon` | Element Detail Card | `https://periodica-x-app.web.app/#Au` |
 | `./#isotope-carbon` | Isotope Decay Modal | `https://periodica-x-app.web.app/#isotope-carbon` |
 | `./#electronegativity` | Property Heatmap View | `https://periodica-x-app.web.app/#electronegativity` |
+
+---
+
+## 📊 7. Web-Only Analytics, SEO & Power Tools (`27_web_analytics_seo.js`)
+
+- **Isolation Guarantee:** Strictly disabled inside Capacitor / native Android (`window.Platform?.isNative` / `Capacitor.isNativePlatform()`), keeping `android/` 100% clean and COPPA/Play Store compliant.
+- **Tracked GA4 Events (`G-4EN5NFDF90`):** `page_view`, `tab_view`, `select_element`, `select_property_heatmap`, `search_element`, `android_play_store_click`, `web_share_deeplink`, `pwa_*`, and `web_vitals_summary` (`LCP`, `FCP`, `CLS`).
+- **Web User Tools:** Top-nav **Share / Copy Deep Link** (`🔗`), Settings **Install Web App** PWA prompt, and Desktop keyboard shortcuts (`/` search focus, `ArrowLeft`/`ArrowRight` step `Z±1`, `Esc` dismiss).
