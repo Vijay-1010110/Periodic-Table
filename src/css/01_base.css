@@ -153,6 +153,11 @@ button, input, select, textarea, a, .nav-btn, .mobile-nav-item, .prop-item, .ele
     background: rgba(0, 212, 255, 0.7);
 }
 
+/* Native App vs Web UI visibility */
+body.is-native .web-only-tool {
+    display: none !important;
+}
+
 /* Sidebar close button is strictly for mobile floating panels - hidden on desktop/large screens */
 .sidebar-close-btn,
 .ed-close-btn {

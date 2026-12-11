@@ -1,4 +1,4 @@
-const CACHE_NAME = 'periodicaX-v4.5.5';
+const CACHE_NAME = 'periodicaX-v4.5.6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

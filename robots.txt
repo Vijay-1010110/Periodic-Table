@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /assets/
+Disallow: /scratch/
 
 Sitemap: https://periodica-x-app.web.app/sitemap.xml

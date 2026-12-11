@@ -50,7 +50,8 @@ def build():
         'src/js/23_decay_particle_sim.js',
         'src/js/24_molecule_physics_sim.js',
         'src/js/25_simulation_controls.js',
-        'src/js/26_android_app_gate.js'
+        'src/js/26_android_app_gate.js',
+        'src/js/27_web_analytics_seo.js'
     ]
     js_content = ""
     for jf in js_files:
@@ -73,6 +74,12 @@ def build():
     files_to_copy = [
         'manifest.json',
         'sw.js',
+        'robots.txt',
+        'sitemap.xml',
+        'privacy.html',
+        'terms.html',
+        'ads.txt',
+        'google6b7d837ae23a3082.html',
         'favicon.ico', 'favicon.svg', 'favicon-16x16.png', 
         'favicon-32x32.png', 'apple-touch-icon.png', 
         'icon-192.png', 'icon-512.png', 'version.json'

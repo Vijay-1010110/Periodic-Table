@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /assets/
+Disallow: /scratch/
 
-Sitemap: https://vijay-1010110.github.io/Periodic-Table/sitemap.xml
+Sitemap: https://periodica-x-app.web.app/sitemap.xml

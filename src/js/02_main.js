@@ -1493,17 +1493,26 @@ function updateSocialShareMeta(viewId) {
 
 
 
+        setMeta('meta[property="og:url"]', window.location.href);
+
         setMeta('meta[property="og:title"]', config.title);
 
         setMeta('meta[property="og:description"]', config.desc);
 
         setMeta('meta[property="og:image"]', fullImgUrl);
 
-        setMeta('meta[property="twitter:title"]', config.title);
+        setMeta('meta[name="twitter:url"]', window.location.href);
 
-        setMeta('meta[property="twitter:description"]', config.desc);
+        setMeta('meta[name="twitter:title"]', config.title);
 
-        setMeta('meta[property="twitter:image"]', fullImgUrl);
+        setMeta('meta[name="twitter:description"]', config.desc);
+
+        setMeta('meta[name="twitter:image"]', fullImgUrl);
+
+        const canonicalTag = document.querySelector('link[rel="canonical"]');
+        if (canonicalTag && window.location.origin.startsWith('http')) {
+            canonicalTag.setAttribute('href', origin);
+        }
 
     } catch (e) {
 
@@ -1880,9 +1889,14 @@ window.switchView = switchView;
 
 function handleHashRouting() {
 
-    const hash = window.location.hash.replace('#', '').trim().toLowerCase();
+    const rawHash = window.location.hash.replace('#', '').trim();
 
-    if (!hash) return;
+    if (!rawHash) return;
+
+    const hashParts = rawHash.split('?');
+    const hash = hashParts[0].toLowerCase();
+    const hashQuery = hashParts[1] ? new URLSearchParams(hashParts[1]) : null;
+    const targetZParam = hashQuery ? (hashQuery.get('z') || hashQuery.get('el')) : null;
 
 
 
@@ -1947,6 +1961,10 @@ function handleHashRouting() {
     if (viewMap[hash]) {
 
         switchView(viewMap[hash], false);
+
+        if (targetZParam) {
+            requestAnimationFrame(() => openElementOrIsotopeByQuery(targetZParam, false));
+        }
 
         return;
 

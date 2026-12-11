@@ -49,6 +49,7 @@ Platform detection is handled in `src/js/13_platform.js`, billing in `src/js/20_
   - PubChem Chemistry API: `https://pubchem.ncbi.nlm.org`
   - Google Fonts (non-blocking load): `https://fonts.googleapis.com`, `https://fonts.gstatic.com`
   - GitHub Raw Assets: `https://raw.githubusercontent.com`, `https://*.githubusercontent.com`
+  - Google Analytics 4 (GA4): `https://www.googletagmanager.com`, `https://www.google-analytics.com`, `https://*.google-analytics.com`, `https://*.analytics.google.com` (Measurement ID `G-4EN5NFDF90`, Web-only via `src/js/27_web_analytics_seo.js`)
   - Remote App Config Placeholder: `https://api.periodica.app`
 - **Automated Daily Blogger Workflow (`.github/workflows/daily_blog_post.yml`)**:
   - Schedule: `0 4 * * *` (09:30 AM IST daily) + manual `workflow_dispatch`.
@@ -97,7 +98,8 @@ Periodica-Web/
 │       ├── 23_decay_particle_sim.js
 │       ├── 24_molecule_physics_sim.js
 │       ├── 25_simulation_controls.js
-│       └── 26_android_app_gate.js  # Android web Play Store redirect & Property/Category gate
+│       ├── 26_android_app_gate.js  # Android web Play Store redirect & Property/Category gate
+│       └── 27_web_analytics_seo.js # Web-only GA4 (G-4EN5NFDF90), Core Web Vitals, Share, PWA Install & Keyboard Shortcuts
 ├── build.py                        # Bundles src/ -> public/index.html & copies static assets
 ├── public/                         # Firebase Hosting deploy output
 ├── .firebaserc / firebase.json     # Firebase config -> periodica-x-app
