@@ -1599,6 +1599,15 @@ function switchView(viewId, updateHash = true, pushHistory = true) {
 
         tableLayoutMode = savedPropertyLayoutMode || '18col';
 
+        if (selectedElement && typeof syncAllElementHeaderCards === 'function') {
+            const emptyState = document.getElementById('empty-state');
+            const detailCard = document.getElementById('element-detail-card');
+            if (emptyState) emptyState.classList.add('hidden');
+            if (detailCard) detailCard.classList.remove('hidden');
+            syncAllElementHeaderCards(selectedElement);
+            updateSidebarValues(true);
+        }
+
         updateGridVisuals();
 
     if (window.DomGridZoomController) {
@@ -1753,6 +1762,10 @@ function switchView(viewId, updateHash = true, pushHistory = true) {
 
         requestAnimationFrame(() => {
 
+            if (window.DomGridZoomController && typeof window.DomGridZoomController.syncAllGeometry === 'function') {
+                window.DomGridZoomController.syncAllGeometry();
+            }
+
             if (!selectedElement) {
 
                 selectElement(6, false, false);
@@ -1764,6 +1777,10 @@ function switchView(viewId, updateHash = true, pushHistory = true) {
     } else if (viewId === 'isotopes') {
 
         requestAnimationFrame(() => {
+
+            if (window.DomGridZoomController && typeof window.DomGridZoomController.syncAllGeometry === 'function') {
+                window.DomGridZoomController.syncAllGeometry();
+            }
 
             const z = selectedElement ? selectedElement.atomicNumber : 6;
 
@@ -3485,11 +3502,11 @@ function renderGrid() {
 
         lanthPlaceholder.innerHTML = `
 
-            <span style="font-size: 0.55rem; font-family: var(--font-mono); font-weight: 900; background: #e879f9; color: #0f172a; padding: 1px 4px; border-radius: 3px; margin-bottom: 2px; text-transform: uppercase;">f-Block</span>
+            <span class="fblock-badge" style="font-size: var(--ctrl-sub-fs, 0.55rem); font-family: var(--font-mono); font-weight: 900; background: #e879f9; color: #0f172a; padding: 1px 4px; border-radius: 3px; margin-bottom: 2px; text-transform: uppercase;">f-Block</span>
 
-            <span style="font-size: 0.95rem; font-family: var(--font-mono); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">57–71</span>
+            <span class="fblock-range" style="font-size: var(--ctrl-title-fs, 0.95rem); font-family: var(--font-mono); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">57–71</span>
 
-            <span style="font-size: 0.55rem; font-family: var(--font-ui); font-weight: 800; text-transform: uppercase; color: #f5d0fe; letter-spacing: 0.3px; margin-top: 2px;">Lanthanides</span>
+            <span class="fblock-label" style="font-size: var(--ctrl-sub-fs, 0.55rem); font-family: var(--font-ui); font-weight: 800; text-transform: uppercase; color: #f5d0fe; letter-spacing: 0.3px; margin-top: 2px;">Lanthanides</span>
 
         `;
 
@@ -3555,11 +3572,11 @@ function renderGrid() {
 
         actPlaceholder.innerHTML = `
 
-            <span style="font-size: 0.55rem; font-family: var(--font-mono); font-weight: 900; background: #a855f7; color: #ffffff; padding: 1px 4px; border-radius: 3px; margin-bottom: 2px; text-transform: uppercase;">f-Block</span>
+            <span class="fblock-badge" style="font-size: var(--ctrl-sub-fs, 0.55rem); font-family: var(--font-mono); font-weight: 900; background: #a855f7; color: #ffffff; padding: 1px 4px; border-radius: 3px; margin-bottom: 2px; text-transform: uppercase;">f-Block</span>
 
-            <span style="font-size: 0.95rem; font-family: var(--font-mono); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">89–103</span>
+            <span class="fblock-range" style="font-size: var(--ctrl-title-fs, 0.95rem); font-family: var(--font-mono); font-weight: 900; line-height: 1; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">89–103</span>
 
-            <span style="font-size: 0.55rem; font-family: var(--font-ui); font-weight: 800; text-transform: uppercase; color: #e9d5ff; letter-spacing: 0.3px; margin-top: 2px;">Actinides</span>
+            <span class="fblock-label" style="font-size: var(--ctrl-sub-fs, 0.55rem); font-family: var(--font-ui); font-weight: 800; text-transform: uppercase; color: #e9d5ff; letter-spacing: 0.3px; margin-top: 2px;">Actinides</span>
 
         `;
 
@@ -3665,17 +3682,17 @@ function renderGrid() {
 
             typeBox.innerHTML = `
 
-                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 2px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 2px; flex-shrink: 0;">
 
-                    <span style="font-size: 0.46rem; font-weight: 800; color: #00d4ff; letter-spacing: 0.5px;">☷ VIEW</span>
+                    <span class="ctrl-tag-left" style="font-size: var(--ctrl-tag-fs, clamp(7px, 0.95vw, 10px)); font-weight: 800; color: #00d4ff; letter-spacing: 0.3px; white-space: nowrap;">☷ VIEW</span>
 
-                    <span style="font-size: 0.40rem; color: #94a3b8; font-weight: 700;">▾ SWITCH</span>
+                    <span class="ctrl-tag-right" style="font-size: var(--ctrl-tag-fs, clamp(7px, 0.9vw, 10px)); color: #38bdf8; font-weight: 700; white-space: nowrap;">▾ SWITCH</span>
 
                 </div>
 
-                <span class="table-type-title" style="font-size: 0.72rem; font-weight: 900; color: #ffffff; line-height: 1.1; margin: 1px 0;">${mainLabel}</span>
+                <span class="table-type-title" style="font-size: var(--ctrl-title-fs, clamp(9.5px, 1.15vw, 14.5px)); font-weight: 900; color: #ffffff; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-align: center;">${mainLabel}</span>
 
-                <span style="font-size: 0.38rem; color: #94a3b8; letter-spacing: 0.3px; font-weight: 700;">${subLabel}</span>
+                <span class="ctrl-sub" style="font-size: var(--ctrl-sub-fs, clamp(6.5px, 0.8vw, 9.5px)); color: #94a3b8; letter-spacing: 0.2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">${subLabel}</span>
 
             `;
 
@@ -3747,17 +3764,17 @@ function renderGrid() {
 
             fitBox.innerHTML = `
 
-                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 2px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0 2px; flex-shrink: 0;">
 
-                    <span style="font-size: 0.46rem; font-weight: 800; color: #00d4ff; letter-spacing: 0.5px;">↔ FIT</span>
+                    <span class="ctrl-tag-left" style="font-size: var(--ctrl-tag-fs, clamp(7px, 0.95vw, 10px)); font-weight: 800; color: #00d4ff; letter-spacing: 0.3px; white-space: nowrap;">⛶ FIT</span>
 
-                    <span class="fit-pct-tag" style="font-size: 0.40rem; color: #94a3b8; font-weight: 700;">100%</span>
+                    <span class="fit-pct-tag" style="font-size: var(--ctrl-tag-fs, clamp(7px, 0.9vw, 10px)); color: #94a3b8; font-weight: 700; white-space: nowrap;">100%</span>
 
                 </div>
 
-                <span class="fit-mode-title" style="font-size: 0.72rem; font-weight: 900; color: #ffffff; line-height: 1.1; margin: 1px 0;">Fit: H-Fill</span>
+                <span class="fit-mode-title" style="font-size: var(--ctrl-title-fs, clamp(9.5px, 1.15vw, 14.5px)); font-weight: 900; color: #ffffff; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; text-align: center;">⛶ Whole Table</span>
 
-                <span style="font-size: 0.38rem; color: #94a3b8; letter-spacing: 0.3px; font-weight: 700;">VIEWPORT SCALE</span>
+                <span class="ctrl-sub" style="font-size: var(--ctrl-sub-fs, clamp(6.5px, 0.8vw, 9.5px)); color: #94a3b8; letter-spacing: 0.2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">ALL 10 ROWS FIT</span>
 
             `;
 
@@ -3803,6 +3820,9 @@ function renderGrid() {
 
     if (window.DomGridZoomController) {
         window.DomGridZoomController.init();
+        if (typeof window.DomGridZoomController.syncAllGeometry === 'function') {
+            window.DomGridZoomController.syncAllGeometry();
+        }
     }
 
 }
@@ -3811,15 +3831,15 @@ function renderGrid() {
 
 // Fit modes for DOM Grids (Electrons & Isotopes)
 
-let currentDomFitMode = 'hfill'; // 'hfill' | 'square' | 'whole'
+let currentDomFitMode = 'whole'; // 'whole' | 'square' | 'hfill'
 
 function cycleDomFitMode() {
 
-    if (currentDomFitMode === 'hfill') currentDomFitMode = 'square';
+    if (currentDomFitMode === 'whole') currentDomFitMode = 'hfill';
 
-    else if (currentDomFitMode === 'square') currentDomFitMode = 'whole';
+    else if (currentDomFitMode === 'hfill') currentDomFitMode = 'square';
 
-    else currentDomFitMode = 'hfill';
+    else currentDomFitMode = 'whole';
 
     applyDomFitMode(currentDomFitMode);
 
@@ -3850,32 +3870,35 @@ function applyDomFitMode(mode) {
     });
 
     if (window.DomGridZoomController) {
+        if (typeof window.DomGridZoomController.syncAllGeometry === 'function') {
+            window.DomGridZoomController.syncAllGeometry();
+        }
         window.DomGridZoomController.applyCurrentFit();
     }
 
     const labelMap = {
 
-        'hfill': 'Fit: H-Fill',
+        'whole': '⛶ Whole Table',
 
-        'square': 'Fit: Square',
+        'square': '▢ Fit: Square',
 
-        'whole': 'Fit: Whole'
+        'hfill': '↔ Fit Width'
 
     };
 
     const pctMap = {
 
-        'hfill': '100%',
+        'whole': '100%',
 
-        'square': '92%',
+        'square': '1:1',
 
-        'whole': '86%'
+        'hfill': 'FILL'
 
     };
 
     document.querySelectorAll('.fit-mode-title').forEach(el => {
 
-        el.textContent = labelMap[mode] || 'Fit: H-Fill';
+        el.textContent = labelMap[mode] || '⛶ Whole Table';
 
     });
 
@@ -6666,6 +6689,23 @@ window.updateCentralHeroInspector = updateCentralHeroInspector;
 
 // Select Element
 
+function syncAllElementHeaderCards(el) {
+    if (!el) return;
+    const set = (id, val) => { const n = document.getElementById(id); if (n) n.innerText = val; };
+    set('dh-number', el.atomicNumber);
+    set('dh-mass', el.atomicMass);
+    set('dh-symbol', el.symbol);
+    set('dh-name', el.name);
+    set('elec-number', el.atomicNumber);
+    set('elec-mass', el.atomicMass);
+    set('elec-symbol', el.symbol);
+    set('elec-name', el.name);
+    set('iso-number', el.atomicNumber);
+    set('iso-mass', el.atomicMass);
+    set('iso-symbol', el.symbol);
+    set('iso-name', el.name);
+}
+
 function selectElement(z, isUserClick = false, openSidebar = true) {
 
     const el = getElementByNumber(z);
@@ -6758,13 +6798,7 @@ function selectElement(z, isUserClick = false, openSidebar = true) {
 
         
 
-        document.getElementById('dh-number').innerText = el.atomicNumber;
-
-        document.getElementById('dh-mass').innerText = el.atomicMass;
-
-        document.getElementById('dh-symbol').innerText = el.symbol;
-
-        document.getElementById('dh-name').innerText = el.name;
+        syncAllElementHeaderCards(el);
 
         
 
@@ -6780,13 +6814,7 @@ function selectElement(z, isUserClick = false, openSidebar = true) {
 
         
 
-        document.getElementById('elec-number').innerText = el.atomicNumber;
-
-        document.getElementById('elec-mass').innerText = el.atomicMass;
-
-        document.getElementById('elec-symbol').innerText = el.symbol;
-
-        document.getElementById('elec-name').innerText = el.name;
+        syncAllElementHeaderCards(el);
 
         
 
@@ -7002,17 +7030,17 @@ function renderAufbauDiagram(configStr) {
 
     let html = `
 
-    <div class="legend-box unified-aufbau-panel" style="width: 100%; height: 100%; max-height: 100%; padding: 2px 6px; box-sizing: border-box; background: rgba(9, 14, 26, 0.96); border: 1.2px solid rgba(0, 212, 255, 0.35); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.85); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+    <div class="legend-box unified-aufbau-panel" style="width: 100%; height: 100%; max-height: 100%; padding: var(--leg-pad, 4px 8px); box-sizing: border-box; background: rgba(9, 14, 26, 0.96); border: 1.2px solid rgba(0, 212, 255, 0.35); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.85); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
 
         
 
         <!-- Header Row -->
 
-        <div class="aufbau-header-row" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 212, 255, 0.22); padding-bottom: 1.5px; margin-bottom: 1.5px; width: 100%;">
+        <div class="aufbau-header-row" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 212, 255, 0.22); padding-bottom: 2px; margin-bottom: 2px; width: 100%; flex-shrink: 0;">
 
-            <div style="display: flex; align-items: center; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
 
-                <span class="legend-box-title" style="color: #00d4ff; font-weight: 800; font-size: 0.48rem; letter-spacing: 0.5px; text-transform: uppercase;">
+                <span class="legend-box-title">
 
                     Blocks & Aufbau Orbital Order
 
@@ -7022,13 +7050,13 @@ function renderAufbauDiagram(configStr) {
 
             
 
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
 
                 <!-- Separate Exceptions Indicator: Red border and red text ONLY -->
 
-                <div class="legend-item exception-indicator-item" data-key="exception" data-type="exception" style="border: 1.2px solid #ef4444; color: #ef4444; background: transparent; border-radius: 4px; padding: 1px 6px; font-size: 0.40rem; font-weight: 800; display: flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease;">
+                <div class="legend-item exception-indicator-item" data-key="exception" data-type="exception">
 
-                    <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 5px #ef4444;"></span>
+                    <span class="exception-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 5px #ef4444; flex-shrink: 0;"></span>
 
                     <span>Exceptions (20)</span>
 
@@ -7038,11 +7066,11 @@ function renderAufbauDiagram(configStr) {
 
                 <!-- Target Element Badge -->
 
-                <div style="font-size: 0.40rem; color: #ffffff; font-family: var(--font-mono); font-weight: 800; display: flex; align-items: center; gap: 3px;">
+                <div class="aufbau-target-wrap">
 
-                    <span style="color: #94a3b8; font-size: 0.34rem; text-transform: uppercase;">Target:</span>
+                    <span class="aufbau-target-lbl">Target:</span>
 
-                    <span style="color: #00f0ff; background: rgba(0,240,255,0.15); padding: 0.5px 5px; border-radius: 3px; border: 1px solid rgba(0,240,255,0.4);">${activeLabel}</span>
+                    <span class="aufbau-target-pill">${activeLabel}</span>
 
                 </div>
 
@@ -7082,11 +7110,11 @@ function renderAufbauDiagram(configStr) {
 
             <!-- Block Pill on Left: Colored background with crisp white text -->
 
-            <div class="legend-item elec-block-item" data-key="${bRow.key}" data-type="block" style="flex: 0 0 52px; height: 100%; background: ${blockBgGradients[bRow.key]}; border: 1.2px solid ${bRow.color}; color: #ffffff; border-radius: 4px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.4); box-sizing: border-box;">
+            <div class="legend-item elec-block-item" data-key="${bRow.key}" data-type="block" style="background: ${blockBgGradients[bRow.key]}; border: 1.2px solid ${bRow.color}; color: #ffffff;">
 
-                <span style="font-size: 0.44rem; font-weight: 900; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.6);">${bRow.label}</span>
+                <span class="elec-block-label">${bRow.label}</span>
 
-                <span style="font-size: 0.38rem; font-weight: 800; color: #ffffff; opacity: 0.95; font-family: monospace; background: rgba(0,0,0,0.25); padding: 0.5px 3px; border-radius: 2.5px;">${bRow.count}</span>
+                <span class="elec-block-count">${bRow.count}</span>
 
             </div>
 
@@ -7100,7 +7128,7 @@ function renderAufbauDiagram(configStr) {
 
             <!-- Subshells for this Block on Right -->
 
-            <div class="aufbau-subshell-track" style="flex: 1; display: flex; align-items: center; gap: 4px; justify-content: flex-start; overflow: hidden; height: 100%;">
+            <div class="aufbau-subshell-track">
 
         `;
 
@@ -7134,7 +7162,7 @@ function renderAufbauDiagram(configStr) {
 
             html += `<div class="${capsuleClass}" data-key="${subshell}" data-type="subshell" data-n="${nValue}" data-l="${lValue}" title="${subshell}${hasElectrons ? ' (' + numElectrons + 'e⁻)' : ''} - Tap to highlight elements or click box to inspect 3D">`;
 
-            html += `<div class="subshell-label" style="color: ${bRow.color};">${subshell}${countSup ? `<sup style="font-size: 0.36rem; color: #ffffff; text-shadow: 0 0 3px ${bRow.color}; margin-left: 0.5px;">${countSup}</sup>` : ''}</div><div class="orbital-boxes">`;
+            html += `<div class="subshell-label" style="color: ${bRow.color};">${subshell}${countSup ? `<sup class="subshell-sup" style="color: #ffffff; text-shadow: 0 0 3px ${bRow.color}; margin-left: 0.5px;">${countSup}</sup>` : ''}</div><div class="orbital-boxes">`;
 
 
 
@@ -8143,94 +8171,31 @@ window.addEventListener('DOMContentLoaded', () => {
 
     
 
-    // Pre-warm OrbitalViewer & Carbon (Z=6) defaults during idle time after startup
-
+    // Pre-warm OrbitalViewer & WebGL context during idle time WITHOUT mutating selectedElement or Property sidebar state
     const prewarmOrbitalViewer = () => {
-
-        // Pre-warm browser layout for electron view offscreen so first user tap has 0ms layout lag
-
         const elecView = document.getElementById('view-electrons');
-
         if (elecView && !elecView.classList.contains('active')) {
-
             elecView.style.position = 'absolute';
-
             elecView.style.visibility = 'hidden';
-
             elecView.style.display = 'flex';
-
             elecView.style.left = '-9999px';
-
-            void elecView.offsetHeight; // Force browser to compute initial layout offscreen
-
+            void elecView.offsetHeight;
             elecView.style.display = '';
-
             elecView.style.position = '';
-
             elecView.style.visibility = '';
-
             elecView.style.left = '';
-
         }
-
-
 
         if (window.OrbitalViewer && !window.OrbitalViewer.renderer) {
-
             window.OrbitalViewer.init('three-canvas-container');
-
+            const previewEl = selectedElement || (typeof getElementByNumber === 'function' ? getElementByNumber(6) : null);
+            if (previewEl && typeof window.OrbitalViewer.setElement === 'function') {
+                window.OrbitalViewer.setElement(previewEl);
+            }
             if (window.OrbitalViewer.renderer && currentView !== 'electrons') {
-
-                window.OrbitalViewer.stop(); // Keep render loop paused until electrons view is active
-
+                window.OrbitalViewer.stop();
             }
-
         }
-
-        // Pre-warm electron sidebar without overwriting any already-selected element on Main/Isotopes view
-
-        if (typeof selectElement === 'function') {
-
-            const savedV = currentView;
-
-            const savedEl = selectedElement;
-
-            const targetZ = savedEl ? savedEl.atomicNumber : 6;
-
-            currentView = 'electrons';
-
-            selectElement(targetZ, false, false);
-
-            currentView = savedV;
-
-            if (savedEl) {
-
-                selectedElement = savedEl;
-
-                if (savedV === 'main') {
-
-                    document.getElementById('dh-number').innerText = savedEl.atomicNumber;
-
-                    document.getElementById('dh-mass').innerText = savedEl.atomicMass;
-
-                    document.getElementById('dh-symbol').innerText = savedEl.symbol;
-
-                    document.getElementById('dh-name').innerText = savedEl.name;
-
-                }
-
-                updateSidebarValues(true);
-
-                updateSelectedCardVisuals();
-
-            } else {
-
-                selectedElement = null;
-
-            }
-
-        }
-
     };
 
     if (typeof requestIdleCallback !== 'undefined') {
@@ -9796,10 +9761,199 @@ window.DomGridZoomController = (function() {
     }, true);
 
     function getBaseScale() {
-        if (typeof currentDomFitMode === 'undefined') return 1.0;
-        if (currentDomFitMode === 'square') return 0.97;
-        if (currentDomFitMode === 'whole') return 0.93;
         return 1.0;
+    }
+
+    const DOM_GROUPS_DATA = [
+        { num: '1', iupac: 'IA' }, { num: '2', iupac: 'IIA' }, { num: '3', iupac: 'IIIB' },
+        { num: '4', iupac: 'IVB' }, { num: '5', iupac: 'VB' }, { num: '6', iupac: 'VIB' },
+        { num: '7', iupac: 'VIIB' }, { num: '8', iupac: 'VIII' }, { num: '9', iupac: 'VIII' },
+        { num: '10', iupac: 'VIII' }, { num: '11', iupac: 'IB' }, { num: '12', iupac: 'IIB' },
+        { num: '13', iupac: 'IIIA' }, { num: '14', iupac: 'IVA' }, { num: '15', iupac: 'VA' },
+        { num: '16', iupac: 'VIA' }, { num: '17', iupac: 'VIIA' }, { num: '18', iupac: 'VIIIA' }
+    ];
+
+    function ensureAxisOverlay(grid) {
+        if (!grid || grid.children.length < 118) return null;
+        let layer = grid.querySelector(':scope > .dom-axis-overlay');
+        if (!layer) {
+            layer = document.createElement('div');
+            layer.className = 'dom-axis-overlay';
+            let h = '';
+            for (let c = 0; c < 18; c++) {
+                const g = DOM_GROUPS_DATA[c];
+                h += `<div class="dom-axis-grp" data-col="${c + 1}"><span class="dom-axis-gnum">${g.num}</span><span class="dom-axis-giupac">${g.iupac}</span></div>`;
+            }
+            const periods = ['1', '2', '3', '4', '5', '6', '7', '6*', '7*'];
+            periods.forEach((p, idx) => {
+                const isF = idx >= 7;
+                h += `<div class="dom-axis-per ${isF ? 'is-fblock p-' + idx : ''}" data-pidx="${idx}">${p}</div>`;
+            });
+            grid.appendChild(layer);
+            layer.innerHTML = h;
+        }
+        return layer;
+    }
+
+    function syncGridGeometry(gridId) {
+        const grid = document.getElementById(gridId);
+        if (!grid) return;
+        const wrapper = grid.closest('.grid-wrapper');
+        if (!wrapper) return;
+
+        const isDesktop = (window.innerWidth > 1000 && window.innerHeight > 520);
+        if (!isDesktop) {
+            [
+                '--cell-w', '--cell-h', '--cell-gap', '--fblock-gap', '--grid-total-w', '--grid-total-h',
+                '--cell-num-fs', '--cell-sym-fs', '--cell-name-fs', '--cell-val-fs',
+                '--ctrl-tag-fs', '--ctrl-title-fs', '--ctrl-sub-fs',
+                '--void-w', '--void-h', '--leg-title-fs', '--leg-group-fs', '--leg-item-fs', '--leg-sub-fs', '--leg-pad',
+                '--orb-box-w', '--orb-box-h', '--orb-fs'
+            ].forEach(v => grid.style.removeProperty(v));
+            grid.style.removeProperty('margin-top');
+            grid.style.removeProperty('margin-left');
+            const layer = grid.querySelector(':scope > .dom-axis-overlay');
+            if (layer) layer.style.display = 'none';
+            return;
+        }
+
+        const wRect = wrapper.getBoundingClientRect();
+        if (wRect.width < 120 || wRect.height < 120) return;
+
+        // If Canvas grid on Property tab has exact geometry at the same viewport, mirror it cleanly when active/sized
+        const availW = wRect.width;
+        const availH = wRect.height;
+        const gap = Math.max(2, Math.min(4, availW / 340));
+        const fblockGap = Math.round(gap * 2.5 * 10) / 10;
+        const groupHeaderH = Math.max(16, Math.min(22, Math.round(availH * 0.036)));
+        const periodMarginLeft = Math.max(20, Math.min(28, Math.round(availW * 0.024)));
+
+        const marginX = 6;
+        const marginTop = 2;
+        const marginBottom = 4;
+        const tableAvailW = Math.max(100, availW - 2 * marginX - periodMarginLeft);
+        const tableAvailH = Math.max(100, availH - 4 - marginTop - marginBottom - groupHeaderH);
+        const maxCellHByHeight = Math.floor(((tableAvailH - gap * 10.5) / 9) * 10) / 10;
+        const maxCellW = (tableAvailW - gap * 17) / 18;
+
+        const mode = (typeof currentDomFitMode !== 'undefined') ? currentDomFitMode : 'whole';
+        let calcW = 0, calcH = 0;
+        if (mode === 'hfill') {
+            calcW = Math.floor(maxCellW * 10) / 10;
+            calcH = maxCellHByHeight;
+        } else {
+            const fitRatio = (mode === 'square') ? 1.0 : 1.12;
+            if (maxCellW / maxCellHByHeight > fitRatio) {
+                calcH = Math.floor(maxCellHByHeight * 10) / 10;
+                calcW = Math.floor(calcH * fitRatio * 10) / 10;
+            } else {
+                calcW = Math.floor(maxCellW * 10) / 10;
+                calcH = Math.floor((calcW / fitRatio) * 10) / 10;
+            }
+        }
+
+        const cellW = Math.max(32, calcW);
+        const cellH = Math.max(28, calcH);
+        const totalW = Math.round((18 * cellW + 17 * gap) * 10) / 10;
+        const totalH = Math.round((9 * cellH + 8 * gap + fblockGap) * 10) / 10;
+        const voidW = Math.max(220, Math.round(10 * cellW + 9 * gap));
+        const voidH = Math.max(96, Math.round(3 * cellH + 2 * gap));
+
+        const cellBasis = Math.min(cellW / 1.12, cellH);
+        const numFs = Math.max(8, Math.min(14, Math.round(cellBasis * 0.20 * 10) / 10));
+        const symFs = Math.max(12, Math.min(28, Math.round(cellBasis * 0.39 * 10) / 10));
+        const nameFs = Math.max(7.5, Math.min(13, Math.round(cellBasis * 0.17 * 10) / 10));
+        const valFs = Math.max(7.5, Math.min(12.5, Math.round(cellBasis * 0.16 * 10) / 10));
+
+        const ctrlTagFs = Math.max(7, Math.min(10, Math.round(cellH * 0.165 * 10) / 10));
+        const ctrlTitleFs = Math.max(9.5, Math.min(14.5, Math.round(cellH * 0.25 * 10) / 10));
+        const ctrlSubFs = Math.max(6.5, Math.min(9.5, Math.round(cellH * 0.14 * 10) / 10));
+
+        const legTitleFs = Math.max(9, Math.min(13.5, Math.round(Math.min(voidH * 0.082, voidW * 0.0175) * 10) / 10));
+        const legGroupFs = Math.max(8, Math.min(12, Math.round(voidH * 0.072 * 10) / 10));
+        const legItemFs  = Math.max(8.5, Math.min(13, Math.round(Math.min(voidH * 0.080, voidW * 0.0195) * 10) / 10));
+        const legSubFs   = Math.max(7.5, Math.min(11, Math.round(Math.min(voidH * 0.068, voidW * 0.016) * 10) / 10));
+        const legPadV    = Math.max(3, Math.min(7, Math.round(voidH * 0.028)));
+        const legPadH    = Math.max(5, Math.min(10, Math.round(voidW * 0.012)));
+
+        // Compute dynamic orbital box sizing so 7 s-subshells & 6 p-subshells & arrows fit crisply without overlap
+        const blockBtnW = Math.max(56, Math.min(82, Math.round(voidW * 0.125)));
+        const trackAvailW = Math.max(180, voidW - blockBtnW - legPadH * 2 - 22);
+        const orbBoxW = Math.max(11, Math.min(16, Math.floor((trackAvailW - 135) / 20)));
+        const orbBoxH = Math.max(13, Math.min(20, Math.floor((voidH - 34) / 4.8)));
+        const orbFs = Math.max(8, Math.min(11.5, Math.round(orbBoxW * 0.65 * 10) / 10));
+
+        grid.style.setProperty('--cell-w', `${cellW}px`);
+        grid.style.setProperty('--cell-h', `${cellH}px`);
+        grid.style.setProperty('--cell-gap', `${gap}px`);
+        grid.style.setProperty('--fblock-gap', `${fblockGap}px`);
+        grid.style.setProperty('--grid-total-w', `${totalW}px`);
+        grid.style.setProperty('--grid-total-h', `${totalH}px`);
+
+        grid.style.setProperty('--cell-num-fs', `${numFs}px`);
+        grid.style.setProperty('--cell-sym-fs', `${symFs}px`);
+        grid.style.setProperty('--cell-name-fs', `${nameFs}px`);
+        grid.style.setProperty('--cell-val-fs', `${valFs}px`);
+
+        grid.style.setProperty('--ctrl-tag-fs', `${ctrlTagFs}px`);
+        grid.style.setProperty('--ctrl-title-fs', `${ctrlTitleFs}px`);
+        grid.style.setProperty('--ctrl-sub-fs', `${ctrlSubFs}px`);
+
+        grid.style.setProperty('--void-w', `${voidW}px`);
+        grid.style.setProperty('--void-h', `${voidH}px`);
+        grid.style.setProperty('--leg-title-fs', `${legTitleFs}px`);
+        grid.style.setProperty('--leg-group-fs', `${legGroupFs}px`);
+        grid.style.setProperty('--leg-item-fs', `${legItemFs}px`);
+        grid.style.setProperty('--leg-sub-fs', `${legSubFs}px`);
+        grid.style.setProperty('--leg-pad', `${legPadV}px ${legPadH}px`);
+
+        grid.style.setProperty('--block-btn-w', `${blockBtnW}px`);
+        grid.style.setProperty('--orb-box-w', `${orbBoxW}px`);
+        grid.style.setProperty('--orb-box-h', `${orbBoxH}px`);
+        grid.style.setProperty('--orb-fs', `${orbFs}px`);
+
+        grid.style.setProperty('margin-top', `${groupHeaderH}px`, 'important');
+        grid.style.setProperty('margin-left', `${periodMarginLeft}px`, 'important');
+
+        // Position Group (1..18) and Period (1..7, 6*, 7*) axis indicators around the DOM grid
+        const layer = ensureAxisOverlay(grid);
+        if (layer) {
+            layer.style.display = 'block';
+            const grpNumFs = Math.max(8.5, Math.min(13, Math.round(groupHeaderH * 0.56 * 10) / 10));
+            const iupacFs = Math.max(7.5, Math.min(10.5, Math.round(groupHeaderH * 0.42 * 10) / 10));
+            const perFs = Math.max(9.5, Math.min(14, Math.round(cellH * 0.28 * 10) / 10));
+            layer.querySelectorAll('.dom-axis-grp').forEach((gEl, idx) => {
+                gEl.style.left = `${idx * (cellW + gap)}px`;
+                gEl.style.top = `-${groupHeaderH}px`;
+                gEl.style.width = `${cellW}px`;
+                gEl.style.height = `${groupHeaderH}px`;
+                const gn = gEl.querySelector('.dom-axis-gnum');
+                const gi = gEl.querySelector('.dom-axis-giupac');
+                if (gn) gn.style.fontSize = `${grpNumFs}px`;
+                if (gi) {
+                    gi.style.fontSize = `${iupacFs}px`;
+                    gi.style.display = cellW >= 42 ? 'block' : 'none';
+                }
+            });
+            layer.querySelectorAll('.dom-axis-per').forEach((pEl, idx) => {
+                let topPx = 0;
+                if (idx < 7) {
+                    topPx = idx * (cellH + gap);
+                } else {
+                    topPx = 7 * (cellH + gap) + fblockGap + (idx - 7) * (cellH + gap);
+                }
+                pEl.style.left = `-${periodMarginLeft}px`;
+                pEl.style.top = `${topPx}px`;
+                pEl.style.width = `${periodMarginLeft - 2}px`;
+                pEl.style.height = `${cellH}px`;
+                pEl.style.fontSize = `${perFs}px`;
+            });
+        }
+    }
+
+    function syncAllGeometry() {
+        syncGridGeometry('electrons-grid');
+        syncGridGeometry('isotopes-grid');
     }
 
     function applyTransform(grid, state, animate = false) {
@@ -9850,11 +10004,11 @@ window.DomGridZoomController = (function() {
         } else {
             fitBox.style.borderColor = '#00d4ff';
             fitBox.style.boxShadow = '0 0 12px rgba(0, 212, 255, 0.25)';
-            const labelMap = { 'hfill': 'Fit: H-Fill', 'square': 'Fit: Square', 'whole': 'Fit: Whole' };
-            const pctMap = { 'hfill': '100%', 'square': '92%', 'whole': '86%' };
-            const mode = (typeof currentDomFitMode !== 'undefined') ? currentDomFitMode : 'hfill';
+            const labelMap = { 'whole': '⛶ Whole Table', 'square': '▢ Fit: Square', 'hfill': '↔ Fit Width' };
+            const pctMap = { 'whole': '100%', 'square': '1:1', 'hfill': 'FILL' };
+            const mode = (typeof currentDomFitMode !== 'undefined') ? currentDomFitMode : 'whole';
             if (tagSpan) {
-                tagSpan.textContent = '↔ FIT';
+                tagSpan.textContent = '⛶ FIT';
                 tagSpan.style.color = '#00d4ff';
             }
             if (pctSpan) {
@@ -9862,7 +10016,7 @@ window.DomGridZoomController = (function() {
                 pctSpan.style.color = '#94a3b8';
             }
             if (titleSpan) {
-                titleSpan.textContent = labelMap[mode] || 'Fit: H-Fill';
+                titleSpan.textContent = labelMap[mode] || '⛶ Whole Table';
                 titleSpan.style.color = '#ffffff';
             }
         }
@@ -10050,14 +10204,42 @@ window.DomGridZoomController = (function() {
                 applyTransform(grid, state, false);
             }
         }, { passive: false });
+        // Observe wrapper resizes on desktop so DOM tables stay synced across screens
+        if (window.ResizeObserver && !wrapper.__domGeometryRO) {
+            try {
+                let roRaf = null;
+                const ro = new ResizeObserver(() => {
+                    if (roRaf) return;
+                    roRaf = requestAnimationFrame(() => {
+                        roRaf = null;
+                        syncGridGeometry(gridId);
+                    });
+                });
+                ro.observe(wrapper);
+                wrapper.__domGeometryRO = ro;
+            } catch (e) {}
+        }
+        syncGridGeometry(gridId);
+    }
+
+    if (!window.__domGeometryResizeBound) {
+        window.__domGeometryResizeBound = true;
+        window.addEventListener('resize', syncAllGeometry, { passive: true });
+        window.addEventListener('orientationchange', () => {
+            setTimeout(syncAllGeometry, 120);
+            setTimeout(syncAllGeometry, 320);
+        }, { passive: true });
     }
 
     return {
         init: function() {
             initGrid('electrons-grid');
             initGrid('isotopes-grid');
+            syncAllGeometry();
         },
         initGrid: initGrid,
+        syncGridGeometry: syncGridGeometry,
+        syncAllGeometry: syncAllGeometry,
         resetZoom: resetZoom,
         applyCurrentFit: function() {
             ['electrons-grid', 'isotopes-grid'].forEach(id => {

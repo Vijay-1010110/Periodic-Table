@@ -1479,48 +1479,20 @@ body.has-native-slider #temp-custom-slider {
     }
 
     .table-controls {
-        gap: 6px;
+        gap: 8px;
         margin-bottom: 6px;
     }
 
     .in-grid-legend {
         gap: 6px;
-        margin-top: 4px !important;
-        transform: scale(0.68);
-        transform-origin: top center !important;
         justify-content: center !important;
-        align-items: flex-start !important;
+        align-items: stretch !important;
         z-index: 5;
     }
 
-    .legend-box {
-        padding: 4px 6px;
-    }
-
-    .legend-box-title {
-        font-size: 0.58rem;
-        margin-bottom: 2px;
-        padding-bottom: 2px;
-    }
-
-    .legend-group-title {
-        font-size: 0.58rem;
-        margin-bottom: 2px;
-    }
-
-    .legend-item {
-        font-size: 0.58rem;
-        padding: 1px 3px !important;
-        gap: 3px;
-    }
-
-    .legend-item span {
-        font-size: 0.58rem;
-    }
-
     .legend-color {
-        width: 7px;
-        height: 7px;
+        width: 8px;
+        height: 8px;
     }
 
     /* Metal list split into 2 columns so it never expands into period 4 (Scandium row) */
@@ -1579,88 +1551,23 @@ body.has-native-slider #temp-custom-slider {
         border-radius: 10px;
     }
     
-    /* Move temp controller to hydrogen row and hide search bar */
+    /* Preserve consistent table-controls and dynamic legend sizing on 1001px-1200px screens */
     .table-controls {
-        margin-bottom: 0;
-        grid-column: 3 / 18;
-        grid-row: 2; /* Hydrogen row */
-        align-self: center;
-        justify-content: center; /* Center the temp controller */
-        padding-left: 0;
-    }
-    .element-search-input {
-        display: none; /* Hide search bar on tablet */
+        margin-bottom: 6px;
     }
     .temp-controller {
-        background: transparent;
-        padding: 0;
+        background: var(--surface-light);
+        padding: 0 8px;
         flex: 1;
-        justify-content: center;
+        justify-content: space-between;
         max-width: 800px;
-        gap: 2px;
+        gap: 6px;
     }
     #temp-slider, #timeline-slider {
         width: 100%;
         max-width: none;
         margin: 2px 0;
     }
-
-    /* Make legends structurally smaller and fit rows 3-4 (Li and Na rows) */
-    .in-grid-legend {
-        gap: 4px; /* Reduced from 8px */
-        padding: 0;
-        width: 100%;
-        max-width: 100%;
-        height: 0; /* PREVENT LEGEND FROM EXPANDING GRID ROWS */
-        overflow: visible; /* Let it render downwards if taller than 0 */
-        grid-row: 3 / 5; /* Restrict to row 3 and 4 (Li and Na rows) */
-        grid-column: 3 / 13; /* Stay within empty space */
-        justify-content: center !important; /* Centered in available space */
-        align-items: flex-start !important;
-        transform: scale(0.75); /* Scale down to ensure it never overflows */
-        transform-origin: top center !important;
-        margin-top: 4px !important;
-    }
-    
-    /* Shrink legend contents to fit */
-    .legend-box { padding: 4px; }
-    .legend-box-content { gap: 2px; }
-    .legend-group {
-        min-width: 0;
-        gap: 1px;
-    }
-    .legend-box-title {
-        font-size: 0.55rem;
-        margin-bottom: 2px;
-    }
-    .legend-group-title { font-size: 0.5rem; letter-spacing: 0; }
-    .legend-item {
-        font-size: 0.5rem;
-        gap: 2px;
-        padding: 1px 3px !important;
-        margin-left: 0;
-        margin-bottom: 1px !important;
-    }
-    .legend-item span {
-        font-size: 0.5rem;
-    }
-    
-    /* Shrink Aufbau specific boxes for smaller screens */
-    .orbital-box {
-        width: 12px !important;
-        height: 14px !important;
-        font-size: 0.5rem !important;
-    }
-    .subshell-label {
-        font-size: 0.55rem !important;
-        width: 14px !important;
-    }
-    .aufbau-row { gap: 4px !important; }
-    .aufbau-grid { gap: 2px !important; }
-    .block-type-s { width: 28px !important; }
-    .block-type-p { width: 56px !important; }
-    .block-type-d { width: 84px !important; }
-    .block-type-f { width: 112px !important; }
 
     /* Grid layout for metals to reduce height */
     .in-grid-legend .legend-box:first-child .legend-group:first-child {
@@ -2376,15 +2283,18 @@ body.has-native-slider #temp-custom-slider {
         background: transparent !important;
     }
 
-    #view-electrons .table-controls {
-        display: none !important;
-        height: 0 !important;
-        min-height: 0 !important;
-        max-height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        overflow: hidden !important;
+    /* Hide Electrons search controls only on compact mobile viewports */
+    @media (max-width: 1000px), (max-height: 520px) {
+        #view-electrons .table-controls {
+            display: none !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            max-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            overflow: hidden !important;
+        }
     }
 
     #view-electrons .grid-wrapper,
@@ -3979,9 +3889,157 @@ body.has-native-slider #temp-custom-slider {
 }
 
 /* ==========================================================================
-   DESKTOP POLISH FOR PROPERTY, ELECTRONS & ISOTOPES TABS (>1000px x >520px)
+   DESKTOP UNIFIED GRID LAYOUT & FLUID TYPOGRAPHY (>1000px x >520px)
    ========================================================================== */
 @media (min-width: 1001px) and (min-height: 521px) {
+    /* 1. Identical left/right proportions & top control bar across Property, Electrons, Isotopes */
+    #view-main .view-left,
+    #view-electrons .view-left,
+    #view-isotopes .view-left {
+        padding: 10px 14px 10px 14px !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    #view-main .view-right.sidebar,
+    #view-electrons .view-right.sidebar,
+    #view-isotopes .view-right.sidebar:not(.is-extended) {
+        width: clamp(310px, 24vw, 390px) !important;
+        min-width: clamp(310px, 24vw, 390px) !important;
+        flex-shrink: 0 !important;
+        padding: clamp(12px, 1.2vw, 20px) clamp(14px, 1.4vw, 22px) !important;
+    }
+
+    #view-main .table-controls,
+    #view-electrons .table-controls,
+    #view-isotopes .table-controls {
+        height: clamp(36px, 4.8vh, 44px) !important;
+        min-height: clamp(36px, 4.8vh, 44px) !important;
+        margin-top: 0 !important;
+        margin-bottom: 6px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        flex-shrink: 0 !important;
+    }
+
+    #view-main .element-search-input,
+    #view-electrons .element-search-input,
+    #view-isotopes .element-search-input {
+        display: block !important;
+        height: 100% !important;
+        font-size: clamp(12px, 1.05vw, 14px) !important;
+        max-width: clamp(220px, 20vw, 300px) !important;
+    }
+
+    #view-main .grid-wrapper,
+    #view-electrons .grid-wrapper,
+    #view-isotopes .grid-wrapper,
+    #isotopes-grid-wrapper {
+        flex: 1 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        position: relative !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    /* 2. Exact unified periodic table dimensions matching Property Canvas geometry */
+    #electrons-grid,
+    #isotopes-grid {
+        width: var(--grid-total-w, 100%) !important;
+        height: var(--grid-total-h, 100%) !important;
+        max-width: none !important;
+        max-height: none !important;
+        flex: 0 0 auto !important;
+        grid-template-columns: repeat(18, var(--cell-w, minmax(0, 1fr))) !important;
+        grid-template-rows: repeat(7, var(--cell-h, minmax(0, 1fr))) var(--fblock-gap, 8px) repeat(2, var(--cell-h, minmax(0, 1fr))) !important;
+        gap: var(--cell-gap, 3px) !important;
+        margin: 0 !important;
+        position: relative !important;
+        overflow: visible !important;
+    }
+
+    /* Group & Period Axis Overlay matching Canvas Indicators */
+    .dom-axis-overlay {
+        position: absolute !important;
+        inset: 0 !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
+    }
+    .dom-axis-grp {
+        position: absolute !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-bottom: 1.5px solid rgba(56, 189, 248, 0.35) !important;
+        box-sizing: border-box !important;
+        line-height: 1.05 !important;
+    }
+    .dom-axis-gnum {
+        font-family: var(--font-mono) !important;
+        font-weight: 800 !important;
+        color: #38bdf8 !important;
+    }
+    .dom-axis-giupac {
+        font-family: var(--font-mono) !important;
+        font-weight: 600 !important;
+        color: rgba(148, 163, 184, 0.85) !important;
+        line-height: 1 !important;
+    }
+    .dom-axis-per {
+        position: absolute !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-family: var(--font-mono) !important;
+        font-weight: 800 !important;
+        color: #94a3b8 !important;
+        border-right: 2px solid rgba(56, 189, 248, 0.4) !important;
+        box-sizing: border-box !important;
+    }
+    .dom-axis-per.is-fblock.p-7 {
+        color: #38bdf8 !important;
+        border-right-color: rgba(2, 132, 199, 0.5) !important;
+    }
+    .dom-axis-per.is-fblock.p-8 {
+        color: #e879f9 !important;
+        border-right-color: rgba(192, 38, 211, 0.5) !important;
+    }
+
+    /* 3. Dynamic cell typography scaled to actual cell size with clear minimums */
+    #electrons-grid .element-cell,
+    #isotopes-grid .element-cell {
+        border-radius: 5px !important;
+        padding: 2px !important;
+    }
+    #electrons-grid .cell-num,
+    #isotopes-grid .cell-num {
+        font-size: var(--cell-num-fs, clamp(8.5px, 0.9vw, 14px)) !important;
+        top: 2px !important;
+        left: 4px !important;
+    }
+    #electrons-grid .cell-sym,
+    #isotopes-grid .cell-sym {
+        font-size: var(--cell-sym-fs, clamp(13px, 1.6vw, 28px)) !important;
+        margin-top: 2px !important;
+    }
+    #electrons-grid .cell-name,
+    #isotopes-grid .cell-name {
+        font-size: var(--cell-name-fs, clamp(8px, 0.78vw, 13px)) !important;
+        line-height: 1.15 !important;
+    }
+    #electrons-grid .cell-value,
+    #isotopes-grid .cell-value {
+        font-size: var(--cell-val-fs, clamp(7.5px, 0.72vw, 12px)) !important;
+        line-height: 1.15 !important;
+    }
+
+    /* Metalloid legend box fill */
     .in-grid-legend .metalloids-items {
         flex: 1 !important;
         display: flex !important;
@@ -3994,109 +4052,211 @@ body.has-native-slider #temp-custom-slider {
         width: 100% !important;
     }
 
-    #view-electrons .view-left,
-    #view-isotopes .view-left {
-        padding: 8px 14px 12px 14px !important;
-    }
-
-    #view-isotopes .table-controls {
-        margin-bottom: 6px !important;
-    }
-
-    #electrons-grid .cell-num,
-    #isotopes-grid .cell-num {
-        font-size: 0.52rem !important;
-        top: 2px !important;
-        left: 3px !important;
-    }
-    #electrons-grid .cell-sym,
-    #isotopes-grid .cell-sym {
-        font-size: 0.92rem !important;
-    }
-    #electrons-grid .cell-name,
-    #isotopes-grid .cell-name {
-        font-size: 0.45rem !important;
-    }
-    #electrons-grid .cell-value,
-    #isotopes-grid .cell-value {
-        font-size: 0.40rem !important;
+    /* 4. Fluid Aufbau Legend (Cols 3-12, Rows 1-3, never overflows or stretches rows) */
+    #elec-in-grid-legend,
+    #iso-in-grid-legend {
+        grid-column: 3 / 13 !important;
+        grid-row: 1 / 4 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
     }
 
     #elec-in-grid-legend .unified-aufbau-panel {
-        padding: 5px 10px !important;
+        padding: var(--leg-pad, 5px 8px) !important;
     }
     #elec-in-grid-legend .legend-box-title {
-        font-size: 0.62rem !important;
+        font-size: var(--leg-title-fs, clamp(10px, 1.3vh, 13.5px)) !important;
     }
     #elec-in-grid-legend .exception-indicator-item {
-        font-size: 0.52rem !important;
+        font-size: var(--leg-sub-fs, clamp(8.5px, 1.1vh, 11.5px)) !important;
         padding: 2px 7px !important;
+        border: 1.2px solid #ef4444 !important;
+        color: #ef4444 !important;
+        background: transparent !important;
+        border-radius: 4px !important;
+        font-weight: 800 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        cursor: pointer !important;
+    }
+    #elec-in-grid-legend .aufbau-target-wrap {
+        font-size: var(--leg-sub-fs, clamp(8.5px, 1.1vh, 11.5px)) !important;
+        color: #ffffff !important;
+        font-family: var(--font-mono) !important;
+        font-weight: 800 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+    #elec-in-grid-legend .aufbau-target-lbl {
+        color: #94a3b8 !important;
+        font-size: var(--leg-sub-fs, clamp(8px, 1vh, 11px)) !important;
+        text-transform: uppercase !important;
+    }
+    #elec-in-grid-legend .aufbau-target-pill {
+        color: #00f0ff !important;
+        background: rgba(0, 240, 255, 0.15) !important;
+        padding: 1px 6px !important;
+        border-radius: 3px !important;
+        border: 1px solid rgba(0, 240, 255, 0.4) !important;
     }
     #elec-in-grid-legend .elec-block-item {
-        flex: 0 0 68px !important;
+        flex: 0 0 var(--block-btn-w, 72px) !important;
+        height: 100% !important;
         padding: 0 6px !important;
+        border-radius: 4px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+    }
+    #elec-in-grid-legend .elec-block-label {
+        font-size: var(--leg-item-fs, clamp(9px, 1.15vh, 12.5px)) !important;
+        font-weight: 900 !important;
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
+    }
+    #elec-in-grid-legend .elec-block-count {
+        font-size: var(--leg-sub-fs, clamp(8px, 1vh, 11px)) !important;
+        font-weight: 800 !important;
+        color: #ffffff !important;
+        background: rgba(0, 0, 0, 0.28) !important;
+        padding: 1px 4px !important;
+        border-radius: 3px !important;
+        font-family: var(--font-mono) !important;
     }
     #elec-in-grid-legend .aufbau-subshell-track {
+        flex: 1 !important;
         gap: 3px !important;
         overflow-x: auto !important;
+        overflow-y: hidden !important;
         scrollbar-width: none !important;
+        align-items: center !important;
     }
     #elec-in-grid-legend .aufbau-subshell-track::-webkit-scrollbar {
         display: none !important;
     }
     #elec-in-grid-legend .subshell-group {
-        padding: 0 3px !important;
-        gap: 2px !important;
-        max-height: 22px !important;
+        padding: 0 4px !important;
+        gap: 3px !important;
+        height: 100% !important;
+        max-height: none !important;
         flex-shrink: 0 !important;
     }
     #elec-in-grid-legend .subshell-label {
-        font-size: 0.56rem !important;
+        font-size: var(--leg-item-fs, clamp(9px, 1.15vh, 12.5px)) !important;
+    }
+    #elec-in-grid-legend .subshell-sup {
+        font-size: var(--leg-sub-fs, clamp(7.5px, 0.9vh, 10px)) !important;
     }
     #elec-in-grid-legend .orbital-box {
-        width: 11px !important;
-        height: 16px !important;
-        font-size: 0.58rem !important;
+        width: var(--orb-box-w, clamp(11px, 1vw, 16px)) !important;
+        height: var(--orb-box-h, clamp(13px, 1.8vh, 20px)) !important;
+        font-size: var(--orb-fs, clamp(8px, 1vw, 11.5px)) !important;
+        letter-spacing: -1px !important;
+        overflow: hidden !important;
+        line-height: 1 !important;
     }
 
+    /* 5. Fluid Isotope Legend (Cols 3-12, Rows 1-3, dynamic typography) */
     #iso-in-grid-legend .unified-isotope-panel {
-        padding: 6px 10px !important;
+        padding: var(--leg-pad, 5px 9px) !important;
         gap: 4px !important;
+    }
+    #iso-in-grid-legend .iso-legend-header-row {
+        gap: 8px !important;
     }
     #iso-in-grid-legend .legend-box-title {
-        font-size: 0.64rem !important;
+        font-size: var(--leg-title-fs, clamp(9px, 1.2vh, 13.5px)) !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
     }
     #iso-in-grid-legend .iso-target-indicator {
-        font-size: 0.58rem !important;
-        padding: 2px 8px !important;
+        font-size: var(--leg-sub-fs, clamp(7.5px, 1vw, 11.5px)) !important;
+        padding: 2px 7px !important;
+        flex-shrink: 0 !important;
     }
     #iso-in-grid-legend .iso-stability-column {
-        width: 148px !important;
+        width: clamp(134px, 27%, 205px) !important;
         gap: 4px !important;
     }
+    #iso-in-grid-legend .iso-stability-card,
+    #iso-in-grid-legend .iso-mode-card {
+        padding: 3px 6px !important;
+    }
     #iso-in-grid-legend .iso-stab-title {
-        font-size: 0.58rem !important;
+        font-size: var(--leg-item-fs, clamp(8.5px, 1.15vh, 13px)) !important;
     }
     #iso-in-grid-legend .iso-stab-badge {
-        font-size: 0.52rem !important;
+        font-size: var(--leg-sub-fs, clamp(7.5px, 1vw, 11px)) !important;
     }
     #iso-in-grid-legend .iso-stab-desc {
-        font-size: 0.46rem !important;
+        font-size: var(--leg-sub-fs, clamp(7.5px, 1vw, 11px)) !important;
+        line-height: 1.15 !important;
     }
     #iso-in-grid-legend .iso-decay-grid {
-        gap: 4px 6px !important;
+        gap: 4px 5px !important;
     }
     #iso-in-grid-legend .iso-mode-pill {
-        font-size: 0.58rem !important;
-        padding: 1px 6px !important;
+        font-size: var(--leg-item-fs, clamp(8.5px, 1.15vh, 13px)) !important;
+        padding: 1px 5px !important;
     }
     #iso-in-grid-legend .iso-mode-count {
-        font-size: 0.52rem !important;
+        font-size: var(--leg-sub-fs, clamp(7.5px, 1vw, 11px)) !important;
+        padding: 1px 4px !important;
     }
     #iso-in-grid-legend .iso-mode-sub {
-        font-size: 0.46rem !important;
+        font-size: var(--leg-sub-fs, clamp(7.5px, 1vw, 11px)) !important;
+        line-height: 1.15 !important;
     }
 
+    /* f-Block placeholders & Electrons right-sidebar compact vertical fit for 768p laptops */
+    .fblock-placeholder-cell {
+        padding: 1px 2px !important;
+        gap: 1px !important;
+    }
+    .fblock-placeholder-cell .fblock-label {
+        font-size: clamp(6.5px, 0.72vw, 9.5px) !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        max-width: 100% !important;
+    }
+    #view-electrons .view-right.sidebar {
+        gap: clamp(6px, 0.9vh, 12px) !important;
+    }
+    #view-electrons .prop-item {
+        padding: clamp(4px, 0.65vh, 8px) 10px !important;
+    }
+    #view-electrons #orbital-viewer-card,
+    #view-electrons #three-canvas-container {
+        min-height: clamp(190px, 27vh, 300px) !important;
+    }
+
+    /* 6. Desktop Sidebar Typography Floor & Extended Isotope Pane */
+    .iso-stat-lbl {
+        font-size: clamp(9.5px, 0.72vw, 11.5px) !important;
+    }
+    .iso-sidebar-list-header {
+        font-size: clamp(10.5px, 0.78vw, 12px) !important;
+    }
+    .iso-filter-chips {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+    .iso-filter-chip,
+    .iso-jump-chip {
+        font-size: clamp(10px, 0.76vw, 12px) !important;
+    }
     .view-right#iso-primary-sidebar.is-extended {
         width: min(740px, 50vw) !important;
         max-width: min(740px, 50vw) !important;

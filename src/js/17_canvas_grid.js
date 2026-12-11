@@ -301,7 +301,7 @@ window.PeriodicCanvasGrid = (function() {
                 background: rgba(9, 14, 26, 0.98) !important;
                 border: 1px solid rgba(0, 212, 255, 0.35) !important;
                 box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8) !important;
-                padding: 2px 4px !important;
+                padding: var(--leg-pad, 4px 7px) !important;
                 border-radius: 6px !important;
                 height: 100% !important;
                 box-sizing: border-box !important;
@@ -312,9 +312,10 @@ window.PeriodicCanvasGrid = (function() {
             .in-grid-legend .category-box { flex: 2.35 !important; min-width: 0 !important; }
             .in-grid-legend .state-box { flex: 1 !important; min-width: 0 !important; }
             .in-grid-legend .legend-box-title {
-                font-size: 0.40rem !important;
+                font-size: var(--leg-title-fs, clamp(9.5px, 1.3vh, 13.5px)) !important;
                 font-weight: 800 !important;
-                margin-bottom: 2px !important;
+                margin-bottom: 3px !important;
+                padding-bottom: 2px !important;
                 text-align: center !important;
                 color: #00d4ff !important;
                 letter-spacing: 0.4px !important;
@@ -324,11 +325,11 @@ window.PeriodicCanvasGrid = (function() {
                 text-overflow: ellipsis !important;
             }
             .in-grid-legend .legend-group-title {
-                font-size: 0.38rem !important;
+                font-size: var(--leg-group-fs, clamp(8.5px, 1.1vh, 12px)) !important;
                 font-weight: 700 !important;
                 margin-bottom: 2px !important;
                 text-align: center !important;
-                color: rgba(255, 255, 255, 0.85) !important;
+                color: rgba(255, 255, 255, 0.88) !important;
                 text-transform: uppercase !important;
                 white-space: nowrap !important;
                 overflow: hidden !important;
@@ -339,29 +340,29 @@ window.PeriodicCanvasGrid = (function() {
             }
             .in-grid-legend .legend-item {
                 border-radius: 3px !important;
-                padding: 0 2px !important;
+                padding: 1px 4px !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 cursor: pointer !important;
-                line-height: 1.05 !important;
+                line-height: 1.1 !important;
                 box-sizing: border-box !important;
                 flex: 1 !important;
                 min-width: 0 !important;
-                font-size: 0.38rem !important;
+                font-size: var(--leg-item-fs, clamp(9px, 1.2vh, 13px)) !important;
                 margin: 0 !important;
                 text-align: center !important;
                 white-space: normal !important;
                 transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, filter 0.15s ease !important;
             }
             .in-grid-legend .legend-item span {
-                font-size: 0.38rem !important;
+                font-size: var(--leg-item-fs, clamp(9px, 1.2vh, 13px)) !important;
                 font-family: var(--font-ui) !important;
                 font-weight: 700 !important;
                 white-space: normal !important;
-                line-height: 1.05 !important;
+                line-height: 1.1 !important;
                 text-align: center !important;
-                letter-spacing: -0.2px !important;
+                letter-spacing: -0.1px !important;
             }
             .in-grid-legend .legend-item[data-type="category"] span {
                 color: #ffffff !important;
@@ -405,7 +406,7 @@ window.PeriodicCanvasGrid = (function() {
                 gap: 2px !important;
             }
             .in-grid-legend .legend-col-metals {
-                flex: 4.8 !important;
+                flex: 4.55 !important;
                 min-width: 0 !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -414,7 +415,7 @@ window.PeriodicCanvasGrid = (function() {
                 margin-right: 2px !important;
             }
             .in-grid-legend .legend-col-metalloids {
-                flex: 1.35 !important;
+                flex: 1.65 !important;
                 min-width: 0 !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -513,8 +514,8 @@ window.PeriodicCanvasGrid = (function() {
             .in-grid-legend .heatmap-controller {
                 display: flex !important;
                 flex-direction: row !important;
-                gap: 5px !important;
-                padding: 2px 4px !important;
+                gap: 10px !important;
+                padding: var(--leg-pad, 4px 8px) !important;
                 background: rgba(9, 14, 26, 0.98) !important;
                 border: 1px solid #00d4ff !important;
                 border-radius: 6px !important;
@@ -525,17 +526,17 @@ window.PeriodicCanvasGrid = (function() {
                 box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8) !important;
                 box-sizing: border-box !important;
             }
-            .in-grid-legend .heatmap-section { display: flex !important; flex-direction: column !important; gap: 1px !important; align-items: center !important; }
-            .in-grid-legend .heatmap-colors { display: flex !important; flex-direction: row !important; gap: 5px !important; font-size: 0.46rem !important; align-items: center !important; }
-            .in-grid-legend .hm-controls { display: flex !important; flex-direction: column !important; gap: 1px !important; }
-            .in-grid-legend .hm-row { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 3px !important; font-size: 0.42rem !important; }
-            .in-grid-legend .hm-row input[type="color"] { width: 12px !important; height: 12px !important; border: none !important; border-radius: 2px !important; padding: 0 !important; cursor: pointer !important; }
-            .in-grid-legend .hm-bars { display: flex !important; flex-direction: column !important; gap: 1px !important; width: 10px !important; }
-            .in-grid-legend .hm-gradient { width: 10px !important; height: 32px !important; border-radius: 2px !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; }
-            .in-grid-legend .hm-unk-box { width: 10px !important; height: 7px !important; border-radius: 2px !important; }
-            .in-grid-legend .heatmap-scale { display: flex !important; flex-direction: column !important; gap: 2px !important; }
-            .in-grid-legend .scale-btn { display: flex !important; align-items: center !important; gap: 2px !important; padding: 1px 3px !important; font-size: 0.40rem !important; border-radius: 2px !important; }
-            .in-grid-legend .scale-btn svg { width: 10px !important; height: 10px !important; }
+            .in-grid-legend .heatmap-section { display: flex !important; flex-direction: column !important; gap: 3px !important; align-items: center !important; }
+            .in-grid-legend .heatmap-colors { display: flex !important; flex-direction: row !important; gap: 8px !important; font-size: var(--leg-item-fs, clamp(9px, 1.2vh, 13px)) !important; align-items: center !important; }
+            .in-grid-legend .hm-controls { display: flex !important; flex-direction: column !important; gap: 3px !important; }
+            .in-grid-legend .hm-row { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 5px !important; font-size: var(--leg-sub-fs, clamp(8.5px, 1.1vh, 12px)) !important; }
+            .in-grid-legend .hm-row input[type="color"] { width: 16px !important; height: 15px !important; border: none !important; border-radius: 3px !important; padding: 0 !important; cursor: pointer !important; }
+            .in-grid-legend .hm-bars { display: flex !important; flex-direction: column !important; gap: 2px !important; width: 13px !important; }
+            .in-grid-legend .hm-gradient { width: 13px !important; height: clamp(32px, 4.5vh, 52px) !important; border-radius: 2px !important; border: 1px solid rgba(255, 255, 255, 0.2) !important; }
+            .in-grid-legend .hm-unk-box { width: 13px !important; height: 9px !important; border-radius: 2px !important; }
+            .in-grid-legend .heatmap-scale { display: flex !important; flex-direction: column !important; gap: 3px !important; }
+            .in-grid-legend .scale-btn { display: flex !important; align-items: center !important; gap: 4px !important; padding: 3px 7px !important; font-size: var(--leg-sub-fs, clamp(8.5px, 1.1vh, 12px)) !important; border-radius: 4px !important; }
+            .in-grid-legend .scale-btn svg { width: 14px !important; height: 14px !important; }
             
             #view-main .grid-wrapper { touch-action: none !important; overflow: hidden !important; position: relative !important; }
         `;
@@ -958,8 +959,22 @@ window.PeriodicCanvasGrid = (function() {
         voidW = Math.round(10 * cellW + 9 * gap - 2 * legendMarginX);
         voidH = Math.round(3 * cellH + 2 * gap - 2 * legendMarginY);
 
+        const legTitleFs = Math.max(9, Math.min(13.5, Math.round(voidH * 0.088 * 10) / 10));
+        const legGroupFs = Math.max(8, Math.min(11.5, Math.round(voidH * 0.072 * 10) / 10));
+        const legItemFs  = Math.max(8.5, Math.min(13, Math.round(Math.min(voidH * 0.082, voidW * 0.020) * 10) / 10));
+        const legSubFs   = Math.max(8, Math.min(11.5, Math.round(voidH * 0.070 * 10) / 10));
+        const legPadV    = Math.max(2, Math.min(7, Math.round(voidH * 0.028)));
+        const legPadH    = Math.max(4, Math.min(10, Math.round(voidW * 0.012)));
+
         const legends = document.querySelectorAll('#in-grid-legend');
         legends.forEach(leg => {
+            leg.style.setProperty('--void-w', `${voidW}px`);
+            leg.style.setProperty('--void-h', `${voidH}px`);
+            leg.style.setProperty('--leg-title-fs', `${legTitleFs}px`);
+            leg.style.setProperty('--leg-group-fs', `${legGroupFs}px`);
+            leg.style.setProperty('--leg-item-fs', `${legItemFs}px`);
+            leg.style.setProperty('--leg-sub-fs', `${legSubFs}px`);
+            leg.style.setProperty('--leg-pad', `${legPadV}px ${legPadH}px`);
             leg.style.setProperty('left', `${voidX}px`, 'important');
             leg.style.setProperty('top', `${voidY}px`, 'important');
             leg.style.setProperty('width', `${voidW}px`, 'important');
@@ -1326,10 +1341,11 @@ window.PeriodicCanvasGrid = (function() {
             }
 
             const maxTextW = Math.max(8, w - 4);
-            const fontSizeNum = Math.max(6, Math.min(8.5, h * 0.22));
-            const fontSizeSym = Math.max(10, Math.min(18, h * 0.38));
-            const fontSizeName = Math.max(5.5, Math.min(7.5, h * 0.18));
-            const fontSizeMass = Math.max(5.5, Math.min(7.5, h * 0.18));
+            const cellBasis = Math.min(w / 1.12, h);
+            const fontSizeNum = Math.max(8, Math.min(14, Math.round(cellBasis * 0.20 * 10) / 10));
+            const fontSizeSym = Math.max(12, Math.min(28, Math.round(cellBasis * 0.39 * 10) / 10));
+            const fontSizeName = Math.max(7.5, Math.min(13, Math.round(cellBasis * 0.17 * 10) / 10));
+            const fontSizeMass = Math.max(7.5, Math.min(12.5, Math.round(cellBasis * 0.16 * 10) / 10));
 
             // 1. Atomic Number (Top-Left)
             ctx.font = `700 ${fontSizeNum}px monospace, sans-serif`;
@@ -1419,7 +1435,7 @@ window.PeriodicCanvasGrid = (function() {
             ctx.fillRect(gx + gw * 0.15, gy + gh - 1.5, gw * 0.7, 1.5);
 
             // Group Number (1-18)
-            const numFontSize = Math.max(8, Math.min(11, gh * 0.50));
+            const numFontSize = Math.max(8.5, Math.min(13, gh * 0.56));
             ctx.font = `800 ${numFontSize}px monospace, sans-serif`;
             ctx.fillStyle = '#38bdf8';
             ctx.textAlign = 'center';
@@ -1428,7 +1444,7 @@ window.PeriodicCanvasGrid = (function() {
             if (cellW >= 42) {
                 ctx.fillText(gData.num, gx + gw / 2, gy + 1);
                 // IUPAC Roman numeral label (e.g. IA, IIA, etc.)
-                const iupacFontSize = Math.max(6, Math.min(8.5, gh * 0.36));
+                const iupacFontSize = Math.max(7.5, Math.min(10.5, gh * 0.42));
                 ctx.font = `600 ${iupacFontSize}px 'IBM Plex Mono', monospace, sans-serif`;
                 ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
                 ctx.textBaseline = 'bottom';
@@ -1451,7 +1467,7 @@ window.PeriodicCanvasGrid = (function() {
             ctx.fillRect(px + pw - 2, py + ph * 0.3, 2, ph * 0.4);
 
             // Period Number (1-7)
-            const pFontSize = Math.max(9, Math.min(12, cellH * 0.28));
+            const pFontSize = Math.max(9.5, Math.min(14, cellH * 0.28));
             ctx.font = `800 ${pFontSize}px monospace, sans-serif`;
             ctx.fillStyle = '#94a3b8';
             ctx.textAlign = 'center';
@@ -1464,7 +1480,7 @@ window.PeriodicCanvasGrid = (function() {
         const px9 = offsetX - pw;
         ctx.fillStyle = 'rgba(2, 132, 199, 0.45)';
         ctx.fillRect(px9 + pw - 2, py9 + cellH * 0.3, 2, cellH * 0.4);
-        ctx.font = `800 ${Math.max(8.5, Math.min(11, cellH * 0.25))}px monospace, sans-serif`;
+        ctx.font = `800 ${Math.max(9, Math.min(13, cellH * 0.26))}px monospace, sans-serif`;
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1473,7 +1489,7 @@ window.PeriodicCanvasGrid = (function() {
         const py10 = offsetY + (10 - 2) * (cellH + gap) + gap * 2.5;
         ctx.fillStyle = 'rgba(192, 38, 211, 0.45)';
         ctx.fillRect(px9 + pw - 2, py10 + cellH * 0.3, 2, cellH * 0.4);
-        ctx.font = `800 ${Math.max(8.5, Math.min(11, cellH * 0.25))}px monospace, sans-serif`;
+        ctx.font = `800 ${Math.max(9, Math.min(13, cellH * 0.26))}px monospace, sans-serif`;
         ctx.fillStyle = '#e879f9';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1539,12 +1555,12 @@ window.PeriodicCanvasGrid = (function() {
             ctx.stroke();
             ctx.setLineDash([]);
 
-            const fontSize = Math.max(7, Math.min(9.5, h * 0.28));
-            ctx.font = `700 ${fontSize}px monospace, sans-serif`;
+            const fontSize = Math.max(9, Math.min(14, h * 0.26));
+            ctx.font = `800 ${fontSize}px monospace, sans-serif`;
             ctx.fillStyle = hexToRgba(p.color, 1.0);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(p.label, x + w / 2, y + h / 2);
+            ctx.fillText(p.label, x + w / 2, y + h / 2, Math.max(10, w - 4));
         }
     }
 
@@ -1640,40 +1656,37 @@ window.PeriodicCanvasGrid = (function() {
         ctx.shadowBlur = 0;
 
         // 1. Top-Left Tag (Atomic Number position)
-        const fontSizeTag = Math.max(5.5, Math.min(7.5, h * 0.20));
+        const fontSizeTag = Math.max(7.5, Math.min(11, h * 0.20));
         ctx.font = `800 ${fontSizeTag}px 'IBM Plex Mono', monospace, sans-serif`;
         ctx.fillStyle = '#00f0ff';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('🎛️ VIEW', x + 3.5, y + 2.5);
+        ctx.fillText('🎛️ VIEW', x + 4, y + 3);
 
         // 2. Top-Right Dropdown Tag (Weight position)
-        const fontSizeArrow = Math.max(5, Math.min(7, h * 0.18));
+        const fontSizeArrow = Math.max(7, Math.min(10.5, h * 0.18));
         ctx.font = `700 ${fontSizeArrow}px 'IBM Plex Mono', monospace, sans-serif`;
         ctx.fillStyle = '#38bdf8';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
-        ctx.fillText('▾ SWITCH', x + w - 3.5, y + 2.5);
+        ctx.fillText('▾ SWITCH', x + w - 4, y + 3);
 
         // 3. Center Main Symbol (Symbol position)
-        const fontSizeSym = Math.max(8, Math.min(12, h * 0.36));
+        const fontSizeSym = Math.max(10, Math.min(16, h * 0.34));
         ctx.font = `900 ${fontSizeSym}px system-ui, -apple-system, sans-serif`;
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         let displayTitle = propTitle;
-        if (displayTitle.length > 13 && w < 95) {
-            displayTitle = displayTitle.substring(0, 11) + '..';
-        }
-        ctx.fillText(displayTitle, x + w / 2, y + h * 0.50);
+        ctx.fillText(displayTitle, x + w / 2, y + h * 0.52, Math.max(20, w - 8));
 
         // 4. Bottom Subtitle (Element Name position)
-        const fontSizeSub = Math.max(4.5, Math.min(6.5, h * 0.17));
+        const fontSizeSub = Math.max(7, Math.min(10, h * 0.17));
         ctx.font = `600 ${fontSizeSub}px 'IBM Plex Mono', monospace, sans-serif`;
         ctx.fillStyle = '#94a3b8';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('TABLE VIEW TYPE', x + w / 2, y + h - 2.5);
+        ctx.fillText('TABLE VIEW TYPE', x + w / 2, y + h - 3, Math.max(20, w - 8));
 
         ctx.restore();
     }
@@ -1718,24 +1731,24 @@ window.PeriodicCanvasGrid = (function() {
         ctx.stroke();
 
         // 1. Top-Left Tag
-        const fontSizeTag = Math.max(5.5, Math.min(7.5, h * 0.20));
+        const fontSizeTag = Math.max(7.5, Math.min(11, h * 0.20));
         ctx.font = `800 ${fontSizeTag}px 'IBM Plex Mono', monospace, sans-serif`;
         ctx.fillStyle = isZoomedOrPanned ? '#fed7aa' : '#38bdf8';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         const tagText = isZoomedOrPanned ? '↺ RESET' : (currentFitMode === 'whole' ? '⛶ FIT' : '↔ FIT');
-        ctx.fillText(tagText, x + 3.5, y + 2.5);
+        ctx.fillText(tagText, x + 4, y + 3);
 
         // 2. Top-Right Tag: Zoom percentage
-        const fontSizeScale = Math.max(5, Math.min(7, h * 0.18));
+        const fontSizeScale = Math.max(7, Math.min(10.5, h * 0.18));
         ctx.font = `700 ${fontSizeScale}px 'IBM Plex Mono', monospace, sans-serif`;
         ctx.fillStyle = isZoomedOrPanned ? '#fdba74' : '#94a3b8';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
-        ctx.fillText(`${Math.round(zoomScale * 100)}%`, x + w - 3.5, y + 2.5);
+        ctx.fillText(`${Math.round(zoomScale * 100)}%`, x + w - 4, y + 3);
 
         // 3. Center Main Symbol
-        const fontSizeSym = Math.max(7.5, Math.min(11, h * 0.35));
+        const fontSizeSym = Math.max(10, Math.min(15.5, h * 0.34));
         ctx.font = `800 ${fontSizeSym}px system-ui, -apple-system, sans-serif`;
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
@@ -1748,10 +1761,10 @@ window.PeriodicCanvasGrid = (function() {
         } else {
             mainTitle = '↔ Fit Width';
         }
-        ctx.fillText(mainTitle, x + w / 2, y + h * 0.50);
+        ctx.fillText(mainTitle, x + w / 2, y + h * 0.52, Math.max(20, w - 8));
 
         // 4. Bottom Subtitle
-        const fontSizeSub = Math.max(4.5, Math.min(6.5, h * 0.17));
+        const fontSizeSub = Math.max(7, Math.min(10, h * 0.17));
         ctx.font = `600 ${fontSizeSub}px 'IBM Plex Mono', monospace, sans-serif`;
         ctx.fillStyle = isZoomedOrPanned ? '#fdba74' : '#94a3b8';
         ctx.textAlign = 'center';
@@ -1764,7 +1777,7 @@ window.PeriodicCanvasGrid = (function() {
         } else {
             subTitle = 'SPAN 18 COLUMNS';
         }
-        ctx.fillText(subTitle, x + w / 2, y + h - 2.5);
+        ctx.fillText(subTitle, x + w / 2, y + h - 3, Math.max(20, w - 8));
 
         ctx.restore();
     }
@@ -1964,6 +1977,14 @@ window.PeriodicCanvasGrid = (function() {
         toggleFitMode: toggleFitMode,
         setFitMode: setFitMode,
         getFitMode: function() { return currentFitMode; },
+        getGeometry: function() {
+            return {
+                width, height, cellW, cellH, gap,
+                groupHeaderH, periodMarginLeft,
+                offsetX, offsetY, totalW, totalH,
+                voidW, voidH, currentFitMode
+            };
+        },
         getElementScreenPos: getElementScreenPos
     };
 })();

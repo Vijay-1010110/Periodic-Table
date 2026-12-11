@@ -1,9 +1,10 @@
-const CACHE_NAME = 'periodicaX-v4.5.2';
+const CACHE_NAME = 'periodicaX-v4.5.4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  './assets/vendor/three.min.js',
+  './assets/vendor/OrbitControls.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap'
 ];
 

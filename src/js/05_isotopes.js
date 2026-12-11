@@ -379,7 +379,7 @@ function renderIsotopeLegend(targetElement) {
         <div class="unified-isotope-panel">
             <div class="iso-legend-header-row">
                 <span class="legend-box-title">
-                    <span style="font-size: 0.70rem;">☢️</span> DECAY MODES & NUCLEAR STABILITY
+                    <span class="iso-hdr-icon">☢️</span> DECAY MODES & NUCLEAR STABILITY
                 </span>
                 <span class="iso-target-indicator">
                     TARGET: <strong>${name} (${sym}-${z})</strong> • ${totalCount} Isotopes (${stableCount} Stable)

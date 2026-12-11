@@ -298,14 +298,14 @@
 
 
 
-        let defaultPrice = '₹11.99';
+        let defaultPrice = '₹29';
         try {
             const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
             const lang = navigator.language || '';
             const isIndia = tz.includes('Kolkata') || tz.includes('Calcutta') || lang.includes('IN') || lang.includes('hi');
-            defaultPrice = isIndia ? '₹11.99' : '$2.99';
+            defaultPrice = isIndia ? '₹29' : '$2.99';
         } catch (e) {
-            defaultPrice = '₹11.99';
+            defaultPrice = '₹29';
         }
 
         const priceEl = document.getElementById('pro-pricing-display');
@@ -509,11 +509,6 @@
     window.onNativeProductPrice = function (priceStr) {
 
         if (!priceStr) return;
-
-        // Ensure updated Indian regional tier reflects ₹11.99 even if Play Store cache returns older values
-        if (priceStr === '₹10.00' || priceStr === '₹10' || priceStr === '₹11.00' || priceStr === '₹11') {
-            priceStr = '₹11.99';
-        }
 
         const priceEl = document.getElementById('pro-pricing-display');
 
